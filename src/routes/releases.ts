@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { query } from '../lib/db.ts';
@@ -47,6 +48,18 @@ releasesPublicRoutes.get('/releases/version.json', (c) => {
   });
 });
 
+let cachedApkBinary: { key: string; bytes: Buffer } | null = null;
+
+function loadApkBuffer(apkPath: string, sizeBytes: number, sha256: string): Buffer {
+  const cacheKey = `${apkPath}:${sizeBytes}:${sha256}`;
+  if (cachedApkBinary && cachedApkBinary.key === cacheKey) {
+    return cachedApkBinary.bytes;
+  }
+  const bytes = readFileSync(apkPath);
+  cachedApkBinary = { key: cacheKey, bytes };
+  return bytes;
+}
+
 async function handleApkDownload(c: any, isHead: boolean) {
   const fileName = String(c.req.param('filename') || '').trim();
   if (!fileName || !fileName.toLowerCase().endsWith('.apk') || fileName.includes('..') || fileName.includes('/')) {
@@ -59,18 +72,90 @@ async function handleApkDownload(c: any, isHead: boolean) {
   }
 
   const downloadName = fileName === 'uax-latest.apk' ? info.downloadFilename : fileName;
-  const headers: Record<string, string> = {
+  const etag = `"${info.manifest.sha256 || info.sizeBytes}"`;
+  const baseHeaders: Record<string, string> = {
     'Content-Type': 'application/vnd.android.package-archive',
-    'Content-Length': String(info.sizeBytes),
+    'Accept-Ranges': 'bytes',
+    ETag: etag,
     'Content-Disposition': `attachment; filename="${downloadName}"`,
     'Cache-Control': 'no-store, no-cache, must-revalidate',
   };
 
   if (isHead) {
-    return new Response(null, { status: 200, headers });
+    return new Response(null, {
+      status: 200,
+      headers: {
+        ...baseHeaders,
+        'Content-Length': String(info.sizeBytes),
+      },
+    });
   }
 
-  return new Response(Bun.file(info.apkPath), { status: 200, headers });
+  const buf = loadApkBuffer(info.apkPath, info.sizeBytes, info.manifest.sha256 || '');
+  const total = buf.byteLength;
+  const rangeHeader = c.req.header('range') || c.req.header('Range');
+
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(String(rangeHeader).trim());
+    if (!match) {
+      return new Response(null, {
+        status: 416,
+        headers: { ...baseHeaders, 'Content-Range': `bytes */${total}` },
+      });
+    }
+
+    const startRaw = match[1];
+    const endRaw = match[2];
+    let start = 0;
+    let end = total - 1;
+
+    if (startRaw === '' && endRaw === '') {
+      return new Response(null, {
+        status: 416,
+        headers: { ...baseHeaders, 'Content-Range': `bytes */${total}` },
+      });
+    }
+
+    if (startRaw === '') {
+      const suffixLen = Number(endRaw);
+      if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
+        return new Response(null, {
+          status: 416,
+          headers: { ...baseHeaders, 'Content-Range': `bytes */${total}` },
+        });
+      }
+      start = Math.max(0, total - suffixLen);
+      end = total - 1;
+    } else {
+      start = Number(startRaw);
+      end = endRaw ? Math.min(total - 1, Number(endRaw)) : total - 1;
+    }
+
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || start > end) {
+      return new Response(null, {
+        status: 416,
+        headers: { ...baseHeaders, 'Content-Range': `bytes */${total}` },
+      });
+    }
+
+    const slice = buf.subarray(start, end + 1);
+    return new Response(slice as unknown as BodyInit, {
+      status: 206,
+      headers: {
+        ...baseHeaders,
+        'Content-Range': `bytes ${start}-${end}/${total}`,
+        'Content-Length': String(slice.byteLength),
+      },
+    });
+  }
+
+  return new Response(buf as unknown as BodyInit, {
+    status: 200,
+    headers: {
+      ...baseHeaders,
+      'Content-Length': String(total),
+    },
+  });
 }
 
 releasesPublicRoutes.get('/apk/:filename', (c) => handleApkDownload(c, false));

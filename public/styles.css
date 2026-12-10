@@ -1393,13 +1393,16 @@ body.intro-revealed .hero-word {
 .download-section .container { position: relative; z-index: 2; }
 .download-grid {
   display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   gap: 22px;
   align-items: stretch;
 }
 .release-tilt-card,
 .qr-card {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   border-radius: 28px;
   padding: 32px;
   background: radial-gradient(75% 50% at 50% 0%, rgba(99, 102, 241, 0.26), transparent 72%), var(--surface-strong);
@@ -1472,12 +1475,16 @@ body.intro-revealed .hero-word {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 14px;
   border-radius: 14px;
   background: rgba(4, 4, 14, 0.85);
   border: 1px solid rgba(129, 140, 248, 0.22);
 }
 .sha-box span {
+  min-width: 0;
+  flex: 1 1 0%;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--muted);
@@ -2098,7 +2105,7 @@ body.intro-revealed .hero-word {
   .showcase-grid,
   .process-stage,
   .download-grid,
-  .curve-detail-panel { grid-template-columns: 1fr; }
+  .curve-detail-panel { grid-template-columns: minmax(0, 1fr); }
   .showcase-phone-wrap,
   .pedestal-wrap { order: -1; }
   .join-grid,
@@ -2123,6 +2130,15 @@ body.intro-revealed .hero-word {
   .qr-card,
   .power-card,
   .mcp-panel { padding: 24px 20px; }
+  .release-tilt-card,
+  .qr-card { width: 100%; padding: 22px 18px; border-radius: 22px; }
+  .release-head { flex-direction: column; align-items: flex-start; }
+  .release-changelog li { font-size: 0.86rem; overflow-wrap: anywhere; }
+  .sha-box { padding: 9px 10px; gap: 8px; }
+  .sha-copy-btn { flex-shrink: 0; padding: 6px 10px; font-size: 0.72rem; }
+  .release-tilt-card .btn-primary { width: 100%; justify-content: center; }
+  .qr-frame img,
+  .qr-frame svg { width: 148px; height: 148px; }
   .curve-card { padding: 20px 16px; }
   .faq-item summary { padding: 20px 2px; font-size: 0.94rem; }
   .faq-answer { padding-right: 8px; }

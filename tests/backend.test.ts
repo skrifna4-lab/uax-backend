@@ -712,7 +712,7 @@ describe('Portal Web Unificado, Interfaz Sin Header y Publicación APK', () => {
     expect(res.headers.get('content-type') || '').toContain('text/html');
     const html = await res.text();
     expect(html).toContain('hero-uax-box');
-    expect(html).toContain('/styles.css?v=20261209-final');
+    expect(html).toContain('/styles.css?v=20261209-mobfix');
     expect(html).toContain('/app.js?v=20261209-final');
     expect(html).toContain('/version.json');
     expect(html.toLowerCase()).not.toContain('<header');

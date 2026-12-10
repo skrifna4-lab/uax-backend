@@ -17,6 +17,7 @@ const server = Bun.serve({
   port: env.PORT,
   fetch: app.fetch,
   maxRequestBodySize: MAX_UPLOAD_BODY_BYTES,
+  idleTimeout: 255,
 });
 
 const publicServer =
@@ -26,6 +27,7 @@ const publicServer =
         port: env.PUBLIC_PORT,
         fetch: app.fetch,
         maxRequestBodySize: MAX_UPLOAD_BODY_BYTES,
+        idleTimeout: 255,
       })
     : null;
 
@@ -35,6 +37,7 @@ const mcpServer =
         hostname: env.HOST,
         port: env.MCP_PORT,
         fetch: mcpStandaloneApp.fetch,
+        idleTimeout: 255,
       })
     : null;
 
