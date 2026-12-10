@@ -26,6 +26,7 @@ export interface ReleaseManifest {
   sizeMB: string;
   sha256: string;
   apkUrl: string;
+  cdnUrl?: string;
   changelog: string[];
   history: ReleaseHistoryEntry[];
 }
@@ -172,6 +173,7 @@ export function readReleaseManifest(): ReleaseManifest {
         sizeMB: parsed.sizeMB || '0.00',
         sha256: parsed.sha256 || '',
         apkUrl: parsed.apkUrl || `${publicBase}/apk/uax-latest.apk`,
+        cdnUrl: typeof parsed.cdnUrl === 'string' && parsed.cdnUrl.trim() ? parsed.cdnUrl.trim() : undefined,
         changelog: Array.isArray(parsed.changelog) ? parsed.changelog.map(String) : [],
         history: Array.isArray(parsed.history) ? parsed.history : [],
       };
@@ -279,6 +281,7 @@ export async function publishNewApkRelease(input: {
   versionCode: number;
   changelog: string[];
   packageId?: string;
+  cdnUrl?: string;
   notifyUsers?: boolean;
 }): Promise<{
   manifest: ReleaseManifest;
@@ -344,7 +347,8 @@ export async function publishNewApkRelease(input: {
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const releaseDate = new Date().toISOString().slice(0, 10);
   const prev = readReleaseManifest();
-  const publicBase = (env.RELEASES_PUBLIC_URL || 'https://mine-pc.skrifna.uk').replace(/\/+$/, '');
+  const publicBase = (env.RELEASES_PUBLIC_URL || 'https://uax.skrifna.uk').replace(/\/+$/, '');
+  const cleanCdnUrl = input.cdnUrl && /^https:\/\//i.test(input.cdnUrl.trim()) ? input.cdnUrl.trim() : undefined;
 
   const newEntry: ReleaseHistoryEntry = {
     version: cleanVersion,
@@ -370,6 +374,7 @@ export async function publishNewApkRelease(input: {
     sizeMB,
     sha256,
     apkUrl: `${publicBase}/apk/uax-latest.apk`,
+    ...(cleanCdnUrl ? { cdnUrl: cleanCdnUrl } : {}),
     changelog,
     history: mergedHistory,
   };

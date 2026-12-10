@@ -1,19 +1,32 @@
 {
     "appName":  "UAX",
     "packageId":  "uax.uax",
-    "version":  "3.6.1",
-    "versionCode":  18,
+    "version":  "3.6.2",
+    "versionCode":  19,
     "releaseDate":  "2026-12-09",
-    "sizeBytes":  9990666,
+    "sizeBytes":  9990714,
     "sizeMB":  "9.53",
-    "sha256":  "dc08834825d2d5e201b9ab4794771af9b695d5f88ab2ff5501ca1348b32242a4",
-    "apkUrl":  "https://mine-pc.skrifna.uk/apk/uax-latest.apk",
+    "sha256":  "085af0a330686e46240e4141a7f668c0880aebf67b3f8b3d220ffce1125aebbf",
+    "apkUrl":  "https://uax.skrifna.uk/apk/uax-latest.apk",
+    "cdnUrl":  "https://github.com/skrifna4-lab/uax-releases/releases/download/v3.6.2/uax-v3.6.2.apk",
     "changelog":  [
-                      "Control de Asistencia reparado (sin NaN y barras reales)",
-                      "Reporte de Notas ERP dinámico (AP1-AP3, Fórmula y Meta AP3)",
-                      "Consultas ERP más rápidas"
+                      "Migración completa al servidor de producción uax.skrifna.uk en VPS 1",
+                      "Autoactualización directa y soporte de token permanente de publicación",
+                      "Mejoras de velocidad y estabilidad general"
                   ],
     "history":  [
+                    {
+                        "version":  "3.6.2",
+                        "versionCode":  19,
+                        "releaseDate":  "2026-12-09",
+                        "sizeMB":  "9.53",
+                        "file":  "uax-v3.6.2.apk",
+                        "changelog":  [
+                                          "Migración completa al servidor de producción uax.skrifna.uk en VPS 1",
+                                          "Autoactualización directa y soporte de token permanente de publicación",
+                                          "Mejoras de velocidad y estabilidad general"
+                                      ]
+                    },
                     {
                         "version":  "3.6.1",
                         "versionCode":  18,
@@ -112,16 +125,6 @@
                         "file":  "uax-v1.0.9.apk",
                         "changelog":  [
                                           "Nueva interfaz completa de Curso (/curso) con Hero, progreso, Generalidades, Unidades desplegables, Actividades, Calificaciones, Participantes y Competencias|Nueva interfaz adaptativa de Actividad, Recurso y Tarea (/actividad) en tiempo real para ver entregas, notas del docente, archivos guia, descargar PDFs y subir entregas desde cero|Integracion directa desde Mis Cursos, Tareas y Panel con autologin oficial y gestion de entregas HMAC"
-                                      ]
-                    },
-                    {
-                        "version":  "1.0.8",
-                        "versionCode":  9,
-                        "releaseDate":  "2026-12-08",
-                        "sizeMB":  "8.23",
-                        "file":  "uax-v1.0.8.apk",
-                        "changelog":  [
-                                          "Sincronizacion completa con Backend UAX segun REUMAP.md (Auth Bearer 90d, ERP y Aula Virtual ilimitado)|Cursos, Radar de tareas con entrega PDF HMAC y vigilancia de reapertura, Horario, Notas, Asistencia y Encuestas ERP en vivo|Banco de voces Opus offline (/api/v1/voces/pack) y cache IndexedDB UAX_CacheDB con soporte sin conexion|Proxy HTTPS en mine-pc.skrifna.uk/api y selector de servidor en Configuracion"
                                       ]
                     }
                 ]

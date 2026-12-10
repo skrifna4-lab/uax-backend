@@ -66,6 +66,17 @@ async function handleApkDownload(c: any, isHead: boolean) {
     return c.json({ ok: false, error: 'Nombre de APK inválido' }, 400);
   }
 
+  const manifest = readReleaseManifest();
+  if (manifest.cdnUrl && /^https:\/\//i.test(manifest.cdnUrl)) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: manifest.cdnUrl,
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    });
+  }
+
   const info = getActiveApkInfo();
   if (!info) {
     return c.json({ ok: false, error: 'No hay ningún APK publicado todavía' }, 404);
@@ -241,6 +252,7 @@ releasesApiRoutes.post('/publish', requireAdminPublishAuth, async (c) => {
   const version = String(form.get('version') || '').trim();
   const versionCodeRaw = Number(form.get('versionCode') || 0);
   const packageId = String(form.get('packageId') || '').trim() || undefined;
+  const cdnUrl = String(form.get('cdnUrl') || '').trim() || undefined;
   const changelogRaw = String(form.get('changelog') || '').trim();
   const notifyRaw = String(form.get('notifyUsers') || 'false').trim().toLowerCase();
   const notifyUsers = notifyRaw === 'true' || notifyRaw === '1' || notifyRaw === 'on';
@@ -256,6 +268,7 @@ releasesApiRoutes.post('/publish', requireAdminPublishAuth, async (c) => {
       versionCode: versionCodeRaw,
       changelog,
       packageId,
+      cdnUrl,
       notifyUsers,
     });
 
