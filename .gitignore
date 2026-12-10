@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+credentials/
+releases/*.apk
+releases/*.tmp
+*.firebase-adminsdk*.json
+*.log
+.DS_Store

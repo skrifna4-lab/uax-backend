@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Publicar APK · Consola UAX</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#060913" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css?v=20261209-final" />
+    <style>
+      .pub-hidden { display: none !important; }
+      .pub-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      .pub-falcon {
+        width: 44px;
+        height: 44px;
+        filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.45));
+      }
+      .pub-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        color: var(--text-sub, #cbd5e1);
+        cursor: pointer;
+      }
+      .pub-check input {
+        width: 18px;
+        height: 18px;
+        accent-color: #38bdf8;
+      }
+      .pub-history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .pub-history-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #060a14;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+      .pub-history-item strong {
+        color: #ffffff;
+        font-size: 0.92rem;
+      }
+      .pub-history-item small {
+        display: block;
+        color: #94a3b8;
+        font-size: 0.78rem;
+        margin-top: 2px;
+      }
+      .pub-btn-mini {
+        padding: 6px 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        background: rgba(127, 29, 29, 0.28);
+        color: #fecaca;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pub-btn-mini:hover {
+        background: rgba(185, 28, 28, 0.48);
+      }
+      .pub-section-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #93c5fd;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .pub-file-meta {
+        margin-top: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="pub-wrap">
+      <div class="pub-card">
+        <div class="pub-card__brand">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <svg
+              class="pub-falcon"
+              viewBox="0 0 471 441"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M41.6351 9.37268C40.0744 22.9725 42.9728 39.9166 49.6612 54.4082C55.2349 66.4474 55.2349 66.4474 50.33 63.9949C47.6547 62.4343 41.4121 58.6442 36.5073 55.3C31.6024 52.1787 23.5763 47.0509 18.8944 44.1526L10.1994 38.8018L11.3141 52.4016C12.8748 69.3457 19.7862 85.175 30.4877 95.8765C34.9466 100.558 38.0679 104.349 37.3991 104.349C36.7302 104.349 28.7041 101.896 19.7862 98.7748C10.8683 95.6536 2.39623 93.2011 1.28149 93.2011C-2.06273 93.2011 1.50444 106.578 7.74698 117.057C10.8683 122.407 17.3337 129.765 22.2386 133.332L31.1565 139.574L19.7862 142.027C13.5436 143.364 7.07814 144.479 5.29455 144.479C-4.96106 144.479 5.5175 159.64 21.7927 167.666L32.0483 173.017L19.1173 179.259C12.2059 182.826 6.63224 186.616 7.07814 187.954C8.41582 192.19 27.3664 200.216 36.0614 200.216C44.0875 200.216 47.2088 202.669 87.3394 240.347C128.585 278.917 130.814 280.7 147.981 287.166C157.791 290.733 167.378 294.746 169.161 295.638C170.945 296.753 178.748 306.562 186.551 317.933L200.374 338.221L178.079 362.076C165.817 375.23 155.784 386.824 155.784 387.715C155.784 390.614 170.945 392.62 183.653 391.283L195.692 390.168L189.004 400.646C185.437 406.666 182.538 412.463 182.538 413.8C182.538 417.368 192.348 419.374 202.826 418.036C212.636 416.699 212.859 417.59 209.515 432.528C207.508 440.777 207.731 441 213.974 441C217.764 441 223.115 438.548 227.574 434.535L234.931 428.069L242.288 434.535C246.301 438.102 252.098 441 255.219 441C260.793 441 260.793 440.777 259.455 429.407L257.895 417.59L269.934 418.259C283.98 418.928 289.553 416.253 285.986 410.456C284.871 408.227 281.527 402.653 278.852 398.194L273.724 389.945L285.986 391.283C299.586 392.62 314.746 390.614 313.632 387.493C313.186 386.155 303.153 374.784 290.891 361.853L269.042 338.221L283.088 317.264L297.356 296.307L318.536 288.281L339.717 280.255L382.077 240.57C424.214 200.885 424.437 200.662 436.253 199.547C447.846 198.21 461.223 192.413 462.784 187.731C463.23 186.393 457.433 182.603 450.076 179.259L436.476 173.239L448.292 167.22C454.535 163.876 462.115 158.079 465.236 154.066L470.587 146.932L460.777 144.479C455.427 143.364 448.292 141.358 444.725 140.466L438.26 138.905L446.509 133.332C450.968 130.211 456.987 124.191 459.885 119.955C465.459 111.26 471.256 95.8765 469.472 93.87C468.358 92.9782 452.082 97.6601 434.469 103.903C432.686 104.571 434.915 100.781 439.597 95.6536C444.279 90.5258 450.076 81.6078 452.528 76.0341C456.764 66.0015 461 39.6936 458.325 39.6936C457.656 39.6936 447.623 45.7132 436.253 53.0705C424.883 60.2048 415.519 66.0015 415.073 65.7785C414.85 65.3326 417.302 59.7589 420.647 53.0705C425.774 42.8149 426.666 37.91 426.666 21.8578C426.666 11.3792 425.997 2.46127 425.106 1.79245C424.214 1.1236 400.358 19.1824 372.267 41.9231L321.212 83.1685L308.281 114.381L295.573 145.594L301.147 161.646L306.943 177.475L298.471 185.725C291.337 192.636 288.884 193.751 283.757 192.636C278.629 191.298 276.176 192.636 266.813 201.777L255.888 212.478L244.964 206.236L233.816 199.993L225.567 205.79C220.885 208.911 216.203 211.364 214.866 211.364C213.528 211.364 207.954 206.905 202.604 201.331C194.132 192.636 191.902 191.521 185.882 192.636C180.309 193.528 177.856 192.413 170.945 185.279L162.473 176.584L168.27 161.646L174.066 146.709L162.25 117.057C156.007 101.004 149.765 86.2897 148.427 84.9521C146.198 81.8308 46.9858 1.1236 44.3105 0.0088501C43.4187 -0.214081 42.081 3.79898 41.6351 9.37268Z"
+                fill="url(#pubFalconGrad)"
+              />
+              <path
+                d="M222.668 103.678C222.668 105.908 220.662 111.035 218.21 115.049C214.642 121.068 213.751 126.196 213.751 143.809V165.435L223.114 175.022C228.242 180.372 233.593 184.608 234.931 184.608C238.721 184.608 256.78 165.212 254.327 163.651C252.766 162.759 252.321 147.153 253.658 132.884C253.881 131.993 257.002 131.101 260.793 130.655L267.704 129.986L261.684 121.291C258.563 116.609 256.557 112.15 257.225 111.481C257.894 110.813 256.111 107.914 253.435 105.016C249.422 100.78 246.301 99.8881 235.599 99.8881C224.675 99.8881 222.668 100.557 222.668 103.678Z"
+                fill="#E0F2FE"
+              />
+              <defs>
+                <linearGradient id="pubFalconGrad" x1="0" y1="0" x2="471" y2="441" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="55%" stop-color="#BAE6FD" />
+                  <stop offset="100%" stop-color="#38BDF8" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div>
+              <span class="eyebrow-pill" style="margin-bottom:4px;">Consola de Releases · Cero Reinicios</span>
+              <h1 style="font-size:1.38rem;margin:0;color:#fff;">Publicación Continua de APK</h1>
+            </div>
+          </div>
+          <a href="/" class="btn-cta-ghost" style="padding:8px 14px;font-size:0.84rem;">← Portal</a>
+        </div>
+
+        <!-- PANEL 1: AUTENTICACIÓN -->
+        <form id="login-panel" autocomplete="on" style="display:flex;flex-direction:column;gap:14px;">
+          <p style="font-size:0.9rem;color:#94a3b8;margin:0;">
+            Ingresa tus credenciales administrativas configuradas en <code>BACKEND/.env</code>
+            (<code>ADMIN_PUBLISH_USER</code> / <code>ADMIN_PUBLISH_PASS</code>) para publicar una nueva versión de UAX APK,
+            reemplazar el binario anterior y conservar el historial de cambios sin reiniciar el servidor.
+          </p>
+          <div class="pub-row-2">
+            <div class="pub-field">
+              <label for="login-user">Usuario Admin</label>
+              <input id="login-user" class="pub-input" type="text" placeholder="uaxadmin" required />
+            </div>
+            <div class="pub-field">
+              <label for="login-pass">Contraseña</label>
+              <input id="login-pass" class="pub-input" type="password" placeholder="••••••••••••" required />
+            </div>
+          </div>
+          <div id="login-status" class="pub-status-msg" role="status"></div>
+          <button id="login-btn" type="submit" class="btn-cta-primary" style="align-self:flex-start;">
+            <span>Desbloquear Consola</span>
+            <span class="btn-cta-primary__circle" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <!-- PANEL 2: CONSOLA DE PUBLICACIÓN -->
+        <div id="console-panel" class="pub-hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="pub-topbar">
+            <div class="release-meta-chips">
+              <span class="release-chip" id="stat-admin">Admin: —</span>
+              <span class="release-chip tabular" id="stat-active">Activa: —</span>
+              <span class="release-chip tabular" id="stat-devices">Dispositivos FCM: 0</span>
+              <span class="release-chip tabular" id="stat-uptime">Uptime: 0s</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="refresh-status-btn" class="btn-cta-ghost" style="padding:7px 12px;font-size:0.8rem;">
+                Actualizar
+              </button>
+              <button type="button" id="logout-btn" class="btn-cta-ghost" style="padding:7px 12px;font-size:0.8rem;">
+                Salir
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="pub-section-label" style="margin-bottom:8px;">Archivos activos en BACKEND/releases/ (1 APK único)</div>
+            <div class="pub-disk-chips" id="disk-files-chips"></div>
+          </div>
+
+          <form id="publish-form" style="display:flex;flex-direction:column;gap:14px;">
+            <div id="apk-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar APK">
+              <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive" class="pub-hidden" />
+              <div style="font-weight:700;color:#e0f2fe;font-size:0.98rem;">
+                Arrastra tu nuevo <code>.apk</code> aquí o haz clic para seleccionarlo
+              </div>
+              <div style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">
+                Se validará la firma ZIP, se reemplazará <code>uax-latest.apk</code> atómicamente y se borrarán binarios antiguos.
+              </div>
+              <div id="apk-file-meta" class="pub-file-meta">Ningún archivo seleccionado</div>
+            </div>
+
+            <div class="pub-row-2">
+              <div class="pub-field">
+                <label for="pub-version">Versión SemVer (ej. 3.6.2)</label>
+                <input id="pub-version" class="pub-input" type="text" placeholder="3.6.2" required />
+              </div>
+              <div class="pub-field">
+                <label for="pub-version-code">Build / VersionCode</label>
+                <input id="pub-version-code" class="pub-input tabular" type="number" min="1" step="1" required />
+              </div>
+            </div>
+
+            <div class="pub-field">
+              <label for="pub-package-id">Package ID Android</label>
+              <input id="pub-package-id" class="pub-input" type="text" value="uax.uax" required />
+            </div>
+
+            <div class="pub-field">
+              <label for="pub-changelog">Notas de la versión (una mejora por línea)</label>
+              <textarea
+                id="pub-changelog"
+                class="pub-textarea"
+                rows="4"
+                placeholder="Optimización de caché offline en Home&#10;Sincronización instantánea con ERP UAC&#10;Soporte de voz Opus pre-generada"
+              ></textarea>
+            </div>
+
+            <label class="pub-check">
+              <input id="pub-notify" type="checkbox" checked />
+              <span>Enviar aviso automático FCM (<code>app_update</code>) a los dispositivos Android registrados</span>
+            </label>
+
+            <div class="pub-progress" aria-label="Progreso de subida">
+              <span id="pub-progress-bar"></span>
+            </div>
+
+            <div id="pub-status" class="pub-status-msg" role="status"></div>
+
+            <button id="publish-btn" type="submit" class="btn-cta-primary" style="align-self:flex-start;">
+              <span>Publicar APK en Vivo</span>
+              <span class="btn-cta-primary__circle" aria-hidden="true">↑</span>
+            </button>
+          </form>
+
+          <div>
+            <div class="pub-section-label" style="margin-bottom:8px;">
+              Historial preservado en <code>version.json</code>
+            </div>
+            <div class="pub-history-list" id="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="/publish.js?v=20261209-final" defer></script>
+  </body>
+</html>

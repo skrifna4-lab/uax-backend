@@ -1,0 +1,38 @@
+{
+  "name": "uax-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "typecheck": "bunx tsc --noEmit",
+    "infra:setup": "bun run scripts/setup-infra.ts",
+    "infra:check": "bun run scripts/check-health.ts",
+    "voces:generate": "bun run scripts/generate-voice-bank.ts",
+    "voces:audit": "bun run scripts/audit-voice-bank.ts",
+    "voces:heal": "bun run scripts/generate-voice-bank.ts --heal --delay=9000 --max-consecutive-errors=2",
+    "voces:drip": "bun run scripts/generate-voice-bank.ts --heal --delay=10000 --error-cooldown=30000 --max-consecutive-errors=2 --wait-until-done --poll-cooldown=180000",
+    "voces:poco-a-poco": "bun run scripts/generate-voice-bank.ts --heal --batch-size=2 --delay=12000 --batch-pause=120000 --max-consecutive-errors=1 --wait-until-done --poll-cooldown=120000",
+    "voces:opus": "bun run scripts/build-opus-pack.ts",
+    "voces:salones": "bun run scripts/generate-salones-voices.ts",
+    "test": "bun test",
+    "benchmark": "bun run scripts/benchmark-live.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.4",
+    "cheerio": "^1.2.0",
+    "hono": "^4.7.10",
+    "jsqr": "^1.4.0",
+    "pg": "^8.14.1",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/pg": "^8.11.11",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^5.8.2"
+  }
+}

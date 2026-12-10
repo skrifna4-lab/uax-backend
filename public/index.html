@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UAX · Control total de tu universidad en tiempo real</title>
+    <meta
+      name="description"
+      content="UAX unifica ERP UAC, Aula Virtual Moodle sin bloqueo de 6 minutos, banco de voces Ogg Opus offline, notificaciones Push FCM con voz y servidor MCP."
+    />
+    <meta name="theme-color" content="#04040c" />
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Sora:wght@300;400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css?v=20261209-final" />
+  </head>
+  <body>
+    <!-- FONDO DE VIDEOS: INTRO INICIAL (1.5x) -> BUCLE GLOBAL PARA TODA LA APP -->
+    <div class="bg-video-stage" aria-hidden="true">
+      <video
+        id="bg-video-loop"
+        class="bg-video bg-video--loop"
+        muted
+        loop
+        playsinline
+        preload="auto"
+        src="https://storage.skrifna.uk/app/V%C3%ADdeo%20sin%20t%C3%ADtulo%20(11).webm"
+      ></video>
+      <video
+        id="bg-video-intro"
+        class="bg-video bg-video--intro"
+        playsinline
+        autoplay
+        preload="auto"
+        src="https://storage.skrifna.uk/app/V%C3%ADdeo%20sin%20t%C3%ADtulo%20(10).webm"
+      ></video>
+      <div class="bg-video-scrim"></div>
+    </div>
+
+    <div id="intro-audio-gate" class="intro-audio-gate" role="dialog" aria-label="Iniciar presentación con audio">
+      <button type="button" id="intro-audio-start-btn" class="intro-audio-gate__btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <span>Iniciar UAX con audio</span>
+      </button>
+      <span class="intro-audio-gate__hint">Tu navegador requiere un toque para reproducir la intro con sonido</span>
+    </div>
+
+    <button type="button" id="intro-skip-btn" class="intro-skip-btn" aria-label="Saltar animación inicial">
+      <span>Saltar intro</span>
+      <span aria-hidden="true">→</span>
+    </button>
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+      <div class="container hero__inner">
+        <div class="creators-strip hero-seq" style="--seq-delay: 0ms;">
+          <div class="creators-avatars" aria-hidden="true">
+            <img
+              class="creator-avatar"
+              src="/images/creator-joseph.jpg"
+              alt="Creador Joseph"
+              onerror="this.onerror=null;this.src='https://placehold.co/64x64/4f46e5/ffffff?text=J';"
+            />
+            <span class="creator-avatar">SK</span>
+            <span class="creator-avatar creator-avatar--uac">UAX</span>
+          </div>
+          <span class="creators-label">Creado por Skrifna · UAC</span>
+          <span class="hero__ver-chip" id="hero-version-pill">
+            <span class="pulse-dot"></span>
+            <span id="hero-pill-text">v3.6.1 · Build 18</span>
+          </span>
+        </div>
+
+        <div class="hero-uax-box hero-seq" style="--seq-delay: 140ms;" aria-label="UAX">
+          <span class="hero-uax-box__text">UAX</span>
+        </div>
+
+        <h1 class="hero__title" aria-label="Control total de tu universidad en tiempo real.">
+          <span class="hero-word" style="--word-delay: 240ms;">Control</span>
+          <span class="hero-word" style="--word-delay: 340ms;">total</span>
+          <span class="hero-word" style="--word-delay: 440ms;">de tu</span>
+          <span class="hero-word" style="--word-delay: 540ms;">universidad</span><br />
+          <span class="hero-word hero-word--grad" style="--word-delay: 680ms;">en tiempo</span>
+          <span class="hero-word hero-word--grad" style="--word-delay: 800ms;">real.</span>
+        </h1>
+
+        <p class="hero__subtitle hero-seq" style="--seq-delay: 940ms;">
+          Resuelve las sesiones que caducan cada 6 minutos, la lentitud del ERP y las entregas olvidadas:
+          unifica Aula Moodle, notas y horario UAC, voces Ogg Opus offline, alertas Push FCM y conector MCP privado.
+        </p>
+
+        <div class="hero__actions hero-seq" style="--seq-delay: 1120ms;">
+          <a href="/apk/uax-latest.apk" class="btn-cta-primary" id="hero-download-btn" data-server-link="Descargando binario APK oficial (v3.6.1 · 9.53 MB) desde el servidor Bun.">
+            <span id="hero-download-label">Descargar APK v3.6.1</span>
+            <span class="btn-cta-primary__circle" aria-hidden="true">↓</span>
+          </a>
+          <a href="#proceso" class="btn-cta-ghost">Visualizar proceso →</a>
+        </div>
+
+        <div class="hero-stage hero-seq" style="--seq-delay: 1300ms;">
+          <div class="hero-slider-head">
+            <span class="hero-slider-subtitle" id="hero-slider-subtitle">Panel</span>
+            <div class="hero-slider-dots" role="tablist" aria-label="Pantallas de la aplicación UAX">
+              <button type="button" class="hero-slider-dot is-active" data-hero-center="panel" aria-label="Ver Panel"></button>
+              <button type="button" class="hero-slider-dot" data-hero-center="horario" aria-label="Ver Horario"></button>
+              <button type="button" class="hero-slider-dot" data-hero-center="notas" aria-label="Ver Notas ERP"></button>
+              <button type="button" class="hero-slider-dot" data-hero-center="cursos" aria-label="Ver Cursos"></button>
+              <button type="button" class="hero-slider-dot" data-hero-center="asistencia" aria-label="Ver Asistencia"></button>
+            </div>
+          </div>
+
+          <div class="triptych" id="hero-triptych">
+            <div class="center-phone-glow" aria-hidden="true"></div>
+
+            <div class="phone-shot phone-shot--side phone-shot--left" id="hero-shot-left" role="button" tabindex="0" aria-label="Pantalla anterior">
+              <div class="phone-shot__screen" id="hero-screen-left"></div>
+              <span class="phone-shot__tag" id="hero-tag-left">Asistencia Real sin NaN</span>
+            </div>
+
+            <div class="phone-shot phone-shot--center" id="hero-shot-center">
+              <div class="phone-shot__screen" id="hero-screen-center"></div>
+              <span class="phone-shot__tag" id="hero-tag-center">Panel Inteligente UAX</span>
+            </div>
+
+            <div class="phone-shot phone-shot--side phone-shot--right" id="hero-shot-right" role="button" tabindex="0" aria-label="Siguiente pantalla">
+              <div class="phone-shot__screen" id="hero-screen-right"></div>
+              <span class="phone-shot__tag" id="hero-tag-right">Horario 12h + Aulas</span>
+            </div>
+          </div>
+
+          <div class="hero-metrics hero-seq" style="--seq-delay: 1480ms;">
+            <div class="hero-metric reveal" style="--reveal-delay: 0ms;">
+              <span class="hero-metric__val tabular gradient-text">248ms</span>
+              <span class="hero-metric__lbl">Consultas ERP y Radar en vivo</span>
+            </div>
+            <div class="hero-metric reveal" style="--reveal-delay: 90ms;">
+              <span class="hero-metric__val tabular">4 Voces Opus</span>
+              <span class="hero-metric__lbl">Kumanta, Rubi, Ultron y Comic offline</span>
+            </div>
+            <div class="hero-metric reveal" style="--reveal-delay: 180ms;">
+              <span class="hero-metric__val tabular gradient-text">9 Tools IA</span>
+              <span class="hero-metric__lbl">Conecta ChatGPT y Claude a tu UAC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFICIOS / ARQUITECTURA -->
+    <section class="section-block" id="arquitectura">
+      <div class="container">
+        <div class="benefits-head reveal">
+          <div>
+            <span class="eyebrow-pill">01 · Por qué UAX</span>
+            <h2>Diseñada para ahorrarte<br /><span class="gradient-text">horas cada semana</span></h2>
+          </div>
+          <div class="benefits-head__side">
+            <p>
+              Hecha exclusivamente para estudiantes de la Universidad Andina del Cusco: olvídate del bloqueo de 6 minutos
+              en Moodle, las pantallas lentas del ERP, los nombres ilegibles de cursos y las tareas olvidadas.
+            </p>
+            <a href="/apk/uax-latest.apk" class="btn-cta-primary" data-server-link="Descargando binario APK oficial desde /apk/uax-latest.apk.">
+              <span>Descargar app gratis</span>
+              <span class="btn-cta-primary__circle" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bento-top-grid">
+          <article class="bento-box reveal" style="--reveal-delay: 0ms;">
+            <span class="bento-idx">01</span>
+            <div class="bento-visual">
+              <div class="orbit-diagram" aria-hidden="true">
+                <svg class="orbit-lines" viewBox="0 0 240 146" fill="none">
+                  <line x1="120" y1="73" x2="42" y2="20" stroke="rgba(129,140,248,0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
+                  <line x1="120" y1="73" x2="196" y2="20" stroke="rgba(129,140,248,0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
+                  <line x1="120" y1="73" x2="54" y2="124" stroke="rgba(129,140,248,0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
+                  <line x1="120" y1="73" x2="188" y2="124" stroke="rgba(129,140,248,0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
+                </svg>
+                <div class="orbit-ring orbit-ring--lg"></div>
+                <div class="orbit-ring orbit-ring--sm"></div>
+                <div class="orbit-core">UAX</div>
+                <span class="orbit-node orbit-node--tl">ERP UAC</span>
+                <span class="orbit-node orbit-node--tr">Moodle WS</span>
+                <span class="orbit-node orbit-node--bl">Keep-Alive 30m</span>
+                <span class="orbit-node orbit-node--br">AES-256-GCM</span>
+              </div>
+            </div>
+            <div class="bento-box__copy">
+              <span class="bento-tag">✦ Sin interrupciones</span>
+              <h3>Sesiones Permanentes sin bloqueo de 6 min</h3>
+              <p>
+                Renueva cookies del ERP y Moodle de forma deslizante cada 5 minutos mientras usas la app, evitando
+                el límite de claves automáticas de la plataforma.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-box reveal" style="--reveal-delay: 110ms;">
+            <span class="bento-idx">02</span>
+            <div class="bento-visual">
+              <div class="rail-badges">
+                <span class="rail-pill">ERP Xajax</span>
+                <span class="rail-pill">Moodle WS-Fast</span>
+                <span class="rail-pill rail-pill--active">UAX Core Engine</span>
+                <span class="rail-pill">Firebase FCM v1</span>
+                <span class="rail-pill">Ogg Opus 24k</span>
+                <span class="rail-pill">MCP Port 8654</span>
+              </div>
+            </div>
+            <div class="bento-box__copy">
+              <span class="bento-tag">✦ Todo en uno</span>
+              <h3>Integración Total Multi-Plataforma</h3>
+              <p>
+                Conecta tu cuenta universitaria una vez y sincroniza horarios, notas, asistencias, entregas PDF,
+                voces en español y asistentes de IA como ChatGPT o Claude.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="bento-bottom-grid">
+          <article class="bento-box reveal" style="--reveal-delay: 0ms;">
+            <span class="bento-idx">03</span>
+            <div class="bento-visual">
+              <div class="mini-bars" aria-hidden="true">
+                <span class="mini-bar mini-bar--dim" style="height: 36%"></span>
+                <span class="mini-bar mini-bar--dim" style="height: 54%"></span>
+                <span class="mini-bar" style="height: 76%"></span>
+                <span class="mini-bar" style="height: 94%"></span>
+                <span class="mini-bar mini-bar--dim" style="height: 62%"></span>
+                <span class="mini-bar" style="height: 88%"></span>
+              </div>
+            </div>
+            <div class="bento-box__copy">
+              <span class="bento-tag">✦ Velocidad</span>
+              <h3>Radar Veloz + Voces Offline</h3>
+              <p>
+                Single-Flight cache y paquete pre-comprimido en Ogg Opus 24kbps para avisos instantáneos sin consumo móvil.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-box reveal" style="--reveal-delay: 100ms;">
+            <span class="bento-idx">04</span>
+            <div class="bento-visual">
+              <div class="shield-stage" aria-hidden="true">
+                <div class="shield-ring"></div>
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.8">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(99, 102, 241, 0.3)" />
+                  <path d="M9 12l2 2 4-4" stroke="#eef2ff" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+            <div class="bento-box__copy">
+              <span class="bento-tag">✦ Seguridad</span>
+              <h3>Bóveda Cifrada AES-256-GCM</h3>
+              <p>
+                Tus contraseñas, tokens HMAC de 90 días y accesos MCP privados viven aislados y cifrados en PostgreSQL.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-box reveal" style="--reveal-delay: 200ms;">
+            <span class="bento-idx">05</span>
+            <div class="bento-visual">
+              <div class="endpoint-stack">
+                <div class="endpoint-row">
+                  <span class="endpoint-row__left"><span class="endpoint-row__route">GET /api/v1/aula/radar</span></span>
+                  <span class="endpoint-badge">Activo</span>
+                </div>
+                <div class="endpoint-row">
+                  <span class="endpoint-row__left"><span class="endpoint-row__route">GET /api/v1/erp/grades</span></span>
+                  <span class="endpoint-badge">Activo</span>
+                </div>
+                <div class="endpoint-row">
+                  <span class="endpoint-row__left"><span class="endpoint-row__route">POST /mcp/:user/:token</span></span>
+                  <span class="endpoint-badge">Activo</span>
+                </div>
+              </div>
+            </div>
+            <div class="bento-box__copy">
+              <span class="bento-tag">✦ Transparencia</span>
+              <h3>Endpoints Documentados en Vivo</h3>
+              <p>
+                Cada módulo expone contratos JSON limpios sin datos crudos de HTML ni fechas en formato 24h sin purificar.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLAS -->
+    <section class="section-block" id="modulos">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">02 · Interfaz Real de la App</span>
+          <h2>Explora cada pantalla de <span class="gradient-text">UAX</span> por dentro.</h2>
+          <p>
+            Selecciona un módulo o haz clic en cualquiera de las características para cambiar la pantalla interactiva
+            de la aplicación Android.
+          </p>
+        </div>
+
+        <div class="screen-tabs reveal" role="tablist" aria-label="Pantallas de la aplicación UAX">
+          <button type="button" class="screen-tab is-active" data-key="panel" data-caption="Panel Home · Próxima clase, Entrega rápida y Radar">Home</button>
+          <button type="button" class="screen-tab" data-key="cursos" data-caption="Mis Cursos · Progreso Moodle, docentes y acceso rápido">Cursos</button>
+          <button type="button" class="screen-tab" data-key="horario" data-caption="Horario Académico · Formato 12h, aulas cortas y modo offline">Horario</button>
+          <button type="button" class="screen-tab" data-key="notas" data-caption="Reporte de Notas ERP · AP1–AP3, Fórmula y Meta AP3">Notas ERP</button>
+          <button type="button" class="screen-tab" data-key="asistencia" data-caption="Control de Asistencia · Porcentajes exactos y riesgo">Asistencia</button>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="callouts-col">
+            <div class="callout-item reveal is-active" style="--reveal-delay: 0ms;" data-key="panel" data-caption="Panel Home · Próxima clase, Entrega rápida y Radar">
+              <h3>Radar de Tareas y Entrega Rápida</h3>
+              <p>Detecta pendientes y urgencias en tiempo real; permite subir, editar o borrar entregas PDF desde Moodle en segundos.</p>
+            </div>
+            <div class="callout-item reveal" style="--reveal-delay: 90ms;" data-key="horario" data-caption="Horario Académico · Formato 12h, aulas cortas y modo offline">
+              <h3>Horario 12h y Aulas Purificadas</h3>
+              <p>Convierte automáticamente todas las horas a formato 12h a.m./p.m. con salones limpios (A-303, B-402) en caché local.</p>
+            </div>
+            <div class="callout-item reveal" style="--reveal-delay: 180ms;" data-key="cursos" data-caption="Mis Cursos · Progreso Moodle, docentes y acceso rápido">
+              <h3>Banco de Voces Opus Offline</h3>
+              <p>Empaqueta audios en Ogg Opus 24kbps para anunciar tus cursos, pabellones A/B/C y salones sin usar internet.</p>
+            </div>
+          </div>
+
+          <div class="showcase-phone-wrap reveal" style="--reveal-delay: 80ms;">
+            <div class="showcase-phone">
+              <div class="showcase-phone__viewport" id="showcase-phone-viewport"></div>
+            </div>
+            <span class="showcase-caption" id="showcase-caption">Panel Home · Próxima clase, Entrega rápida y Radar</span>
+          </div>
+
+          <div class="callouts-col">
+            <div class="callout-item reveal" style="--reveal-delay: 0ms;" data-key="notas" data-caption="Reporte de Notas ERP · AP1–AP3, Fórmula y Meta AP3">
+              <h3>Notas AP1–AP3 y Meta de Aprobación</h3>
+              <p>Consulta tus aportes directo del ERP UAC con la fórmula ponderada exacta y cuánto necesitas sacar en AP3.</p>
+            </div>
+            <div class="callout-item reveal" style="--reveal-delay: 90ms;" data-key="asistencia" data-caption="Control de Asistencia · Porcentajes exactos y riesgo">
+              <h3>Control de Asistencia sin NaN</h3>
+              <p>Porcentajes reales de asistencias, faltas y justificaciones por asignatura con barras visuales e indicador de riesgo.</p>
+            </div>
+            <div class="callout-item reveal" style="--reveal-delay: 180ms;" data-key="panel" data-caption="Push FCM + Conector MCP privado en puerto 8654">
+              <h3>Push FCM con Voz + Conector MCP</h3>
+              <p>Reproduce avisos de tareas con pantalla apagada mediante Firebase HTTP v1 y conecta ChatGPT/Claude vía MCP privado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPERPODERES ACADÉMICOS Y COMPARATIVA -->
+    <section class="section-block" id="funciones">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">03 · Funciones que Marcan la Diferencia</span>
+          <h2>Todo lo que el portal universitario <span class="gradient-text">no te deja hacer.</span></h2>
+          <p>
+            Cada herramienta de UAX nació de problemas reales dentro del campus de la UAC para que estudies más rápido,
+            no pierdas ninguna nota y tengas tu universidad literalmente en tu bolsillo.
+          </p>
+        </div>
+
+        <div class="comparison-bar">
+          <article class="compare-card reveal" style="--reveal-delay: 0ms;">
+            <div class="compare-card__head">
+              <h3>Navegador tradicional ERP + Moodle</h3>
+              <span class="compare-pill compare-pill--old">Antes</span>
+            </div>
+            <ul class="compare-list compare-list--old">
+              <li>Sesiones cerradas a cada rato y error de <strong>esperar 6 minutos</strong> en Moodle.</li>
+              <li>Esperas de 5 a 6 segundos cada vez que cambias entre cursos, horario o notas.</li>
+              <li>Códigos confusos como <code>PRE-P-20262-SICUANI-...</code>, horarios 24h y salones largos.</li>
+              <li>Falsos avisos de tareas que ya entregaste y riesgo de perder PDFs al editar.</li>
+            </ul>
+          </article>
+
+          <article class="compare-card compare-card--uax reveal" style="--reveal-delay: 100ms;">
+            <div class="compare-card__head">
+              <h3>Con UAX en tu Android</h3>
+              <span class="compare-pill compare-pill--new">Ahora</span>
+            </div>
+            <ul class="compare-list compare-list--new">
+              <li><strong>Inicias sesión una sola vez</strong>: Keep-Alive mantiene ERP y Moodle siempre listos.</li>
+              <li>Apertura instantánea con caché local <code>UAX_CacheDB</code>, incluso sin señal en el aula.</li>
+              <li>Cursos limpios, formato <strong>12 horas</strong> (a.m./p.m.), aulas cortas (<code>A-303</code>) y <strong>Meta AP3</strong>.</li>
+              <li>Estado verificado de cada entrega, 4 voces habladas y conexión directa con ChatGPT/Claude.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="powers-grid">
+          <article class="power-card reveal" style="--reveal-delay: 0ms;">
+            <div class="power-card__top">
+              <div class="power-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <span class="power-badge">EXCLUSIVO UAX</span>
+            </div>
+            <h3>Rescate de Entregas y Vigilancia Automática</h3>
+            <p>
+              Sube múltiples PDFs, agrega archivos nuevos <strong>sin borrar los que ya enviaste</strong>, retira un solo
+              documento o borra toda tu entrega para subirla desde cero. ¿Una tarea venció y el docente la abrirá solo
+              unos minutos? Activa la <strong>Vigilancia Automática</strong> y UAX la envía apenas se habilite.
+            </p>
+            <div class="power-chips">
+              <span class="power-chip">Multi-PDF sin sobrescribir</span>
+              <span class="power-chip">Borrado limpio</span>
+              <span class="power-chip">Auto-envío al reabrir</span>
+            </div>
+          </article>
+
+          <article class="power-card reveal" style="--reveal-delay: 100ms;">
+            <div class="power-card__top">
+              <div class="power-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </div>
+              <span class="power-badge">OGG OPUS 24KBPS · OFFLINE</span>
+            </div>
+            <h3>4 Voces en Español + Avisos con Pantalla Apagada</h3>
+            <p>
+              Elige tu voz favorita para escuchar tu próxima clase, el pabellón exacto (A, B o C) y recibir alertas
+              habladas cuando se habilita una tarea o faltan 24h / 3h para vencer, incluso con la pantalla bloqueada y
+              cero spam repetido.
+            </p>
+            <div class="voice-picker" role="tablist" aria-label="Elegir voz oficial UAX">
+              <button type="button" class="voice-chip is-active" data-voice="kumanta">Kumanta</button>
+              <button type="button" class="voice-chip" data-voice="rubi">Rubi</button>
+              <button type="button" class="voice-chip" data-voice="ultron">Ultron</button>
+              <button type="button" class="voice-chip" data-voice="comic">Comic</button>
+            </div>
+            <div class="voice-preview-box">
+              <div class="voice-preview-box__meta">
+                <span id="voice-preview-label">Kumanta · Voz recomendada UAX</span>
+                <span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+              <div class="voice-preview-box__quote" id="voice-preview-quote">
+                "Atención, tu próxima clase empieza en quince minutos en el pabellón A, salón trescientos tres."
+              </div>
+            </div>
+          </article>
+
+          <article class="power-card reveal" style="--reveal-delay: 60ms;">
+            <div class="power-card__top">
+              <div class="power-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <span class="power-badge">ERP UAC COMPLETO</span>
+            </div>
+            <h3>Encuestas Docentes en 4 Pasos + Plan de Estudios</h3>
+            <p>
+              Resuelve tus encuestas docentes obligatorias del ERP desde el celular en segundos sin páginas trabadas.
+              Además revisa todo tu <strong>Plan de Estudios por ciclo</strong>, tus promedios PPAE/PSA y cuánto
+              necesitas sacar exactamente en <strong>AP3</strong> para asegurar el semestre.
+            </p>
+            <div class="power-chips">
+              <span class="power-chip">Encuestas rápidas</span>
+              <span class="power-chip">Avance curricular</span>
+              <span class="power-chip">Cálculo Meta AP3</span>
+            </div>
+          </article>
+
+          <article class="power-card reveal" style="--reveal-delay: 160ms;">
+            <div class="power-card__top">
+              <div class="power-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <span class="power-badge">ANDROID NATIVO</span>
+            </div>
+            <h3>PDFs Nativos, Portafolio y Actualización en 1 Toque</h3>
+            <p>
+              Descarga diapositivas y guías de Moodle una sola vez, ábrelas directo en tu lector PDF o compártelas al
+              instante por WhatsApp y Drive. Guarda apuntes personales en tu <strong>Portafolio</strong> y actualiza la
+              app desde adentro cuando lancemos mejoras.
+            </p>
+            <div class="power-chips">
+              <span class="power-chip">Visor y compartir PDF</span>
+              <span class="power-chip">Apuntes offline</span>
+              <span class="power-chip">Auto-actualización OTA</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONECTOR IA (CHATGPT Y CLAUDE VÍA MCP) -->
+    <section class="section-block" id="ia-mcp">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">04 · Tu Universidad en ChatGPT y Claude</span>
+          <h2>Conecta tu cuenta UAC con <span class="gradient-text">tu IA favorita.</span></h2>
+          <p>
+            Genera tu enlace privado MCP en un toque desde Configuración y deja que ChatGPT o Claude consulten tus
+            cursos, armen carátulas con tus datos reales, encuentren a tus compañeros de grupo y gestionen tus entregas.
+          </p>
+        </div>
+
+        <div class="mcp-grid">
+          <div class="mcp-panel reveal" style="--reveal-delay: 0ms;">
+            <div>
+              <span class="bento-tag">✦ Prueba cómo responde tu IA con UAX</span>
+              <h3 style="font-size:1.25rem;font-weight:600;color:#fff;margin-bottom:6px;">Pregúntale en lenguaje natural</h3>
+              <p style="font-size:0.86rem;color:var(--text-2);font-weight:300;">
+                Sin copiar ni pegar códigos, docentes ni consignas manualmente. Toca un ejemplo para ver qué herramientas
+                MCP ejecuta al instante:
+              </p>
+            </div>
+
+            <div class="mcp-prompts" role="tablist" aria-label="Ejemplos de uso con ChatGPT y Claude">
+              <button type="button" class="mcp-prompt-btn is-active" data-mcp="caratula">Armar carátula + grupo</button>
+              <button type="button" class="mcp-prompt-btn" data-mcp="urgentes">¿Qué vence hoy?</button>
+              <button type="button" class="mcp-prompt-btn" data-mcp="subir">Subir mi informe PDF</button>
+            </div>
+
+            <div class="mcp-chat-box">
+              <div class="mcp-bubble mcp-bubble--user" id="mcp-user-msg">
+                "Ármame la carátula oficial para Arquitectura de Software con mis datos de la UAC y busca a mis compañeros Quispe y Vargas."
+              </div>
+              <div class="mcp-tool-trace" id="mcp-tool-trace">
+                ⚡ UAX MCP · get_student_profile + get_course_classmates
+              </div>
+              <div class="mcp-bubble mcp-bubble--ai" id="mcp-ai-msg">
+                <strong>¡Listo!</strong> Recuperé tu código UAC, Escuela de Ingeniería de Sistemas, el docente <strong>Ing. M. Condori</strong> y los nombres completos de tus 2 compañeros de sección. Ya generé la carátula en formato UAC lista para exportar a PDF.
+              </div>
+            </div>
+          </div>
+
+          <div class="mcp-panel reveal" style="--reveal-delay: 110ms;">
+            <div>
+              <span class="bento-tag">✦ 9 Herramientas Oficiales MCP</span>
+              <h3 style="font-size:1.25rem;font-weight:600;color:#fff;margin-bottom:6px;">Control privado, revocable cuando quieras</h3>
+              <p style="font-size:0.86rem;color:var(--text-2);font-weight:300;">
+                Tu token es único y puedes rotarlo o desactivarlo al instante desde la app:
+              </p>
+            </div>
+
+            <div class="mcp-tools-grid">
+              <div class="mcp-tool-item">
+                <code>get_student_profile</code>
+                <span>Tus datos UAC, código, carrera y promedios para carátulas.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_courses</code>
+                <span>Todos tus cursos purificados, docentes y avance real.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_pending_tasks</code>
+                <span>Radar en tiempo real ordenado por urgencia real.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_task_details</code>
+                <span>Consigna completa, fecha límite y archivos guía del docente.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_course_classmates</code>
+                <span>Busca compañeros y profesores sin importar tildes.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_schedule</code>
+                <span>Tu horario 12h filtrado por día con aula corta y tipo.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>get_course_details</code>
+                <span>Unidades, recursos, calificaciones y estructura Moodle.</span>
+              </div>
+              <div class="mcp-tool-item">
+                <code>submit_or_update_task</code>
+                <span>Sube o agrega archivos a tu entrega verificando formato.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <section class="section-block" id="proceso">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">05 · Flujo Interno del Sistema</span>
+          <h2>Cómo opera todo el proceso <span class="gradient-text">paso a paso.</span></h2>
+          <p>
+            Desde el registro inicial de tu código UAC hasta la sincronización continua, avisos hablados y publicación
+            OTA sin interrupciones.
+          </p>
+        </div>
+
+        <div class="process-stage">
+          <svg class="process-connectors" viewBox="0 0 1132 520" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M 380 120 L 445 120 L 445 215 L 490 215" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="5 5" />
+            <path d="M 380 390 L 445 390 L 445 305 L 490 305" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="5 5" />
+            <path d="M 752 120 L 687 120 L 687 215 L 642 215" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="5 5" />
+            <path d="M 752 390 L 687 390 L 687 305 L 642 305" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="5 5" />
+          </svg>
+
+          <div class="process-col">
+            <article class="process-step-card reveal" style="--reveal-delay: 0ms;">
+              <span class="process-step-num">01</span>
+              <h3>Registro y Vinculación Única</h3>
+              <p>Creas tu cuenta en UAX, vinculas tu WebView del ERP y Aula Virtual Moodle una sola vez y recibes tu token Bearer HMAC válido por 90 días.</p>
+            </article>
+            <article class="process-step-card reveal" style="--reveal-delay: 120ms;">
+              <span class="process-step-num">02</span>
+              <h3>Keep-Alive Deslizante (30m + 20m)</h3>
+              <p>Mientras navegas la aplicación, el scheduler renueva la sesión Moodle y ERP en segundo plano para evitar el bloqueo automático de 6 minutos.</p>
+            </article>
+          </div>
+
+          <div class="pedestal-wrap reveal" style="--reveal-delay: 80ms;">
+            <div class="pedestal-phone">
+              <div class="pedestal-phone__screen" id="pedestal-screen"></div>
+            </div>
+            <div class="pedestal-disc" aria-hidden="true"></div>
+            <div class="pedestal-disc--outer" aria-hidden="true"></div>
+          </div>
+
+          <div class="process-col">
+            <article class="process-step-card reveal" style="--reveal-delay: 60ms;">
+              <span class="process-step-num">03</span>
+              <h3>Radar Vivo + Voces Compuestas</h3>
+              <p>Cada curso detectado genera su audio Opus automáticamente y el monitor cada 10 minutos envía push Firebase HTTP v1 sin repetir alertas ya enviadas.</p>
+            </article>
+            <article class="process-step-card reveal" style="--reveal-delay: 180ms;">
+              <span class="process-step-num">04</span>
+              <h3>Entregas, IA MCP y Actualizaciones In-App</h3>
+              <p>Entrega archivos desde la app, activa vigilancia automática si cerró una tarea, conecta ChatGPT o Claude y actualiza UAX en un toque cuando haya mejoras.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERSIONES -->
+    <section class="section-block" id="versiones">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">06 · Evolución Continua</span>
+          <h2>Historial de versiones y <span class="gradient-text">mejoras del sistema.</span></h2>
+          <p>
+            Haz clic en cualquier punto de la curva para revisar los cambios de esa versión cargados en tiempo real desde
+            <code>/version.json</code>.
+          </p>
+        </div>
+
+        <div class="curve-card reveal">
+          <div class="curve-svg-wrap">
+            <svg id="release-curve-svg" class="curve-svg" viewBox="0 0 920 260" preserveAspectRatio="xMidYMid meet" aria-label="Curva cronológica de versiones UAX">
+              <defs>
+                <linearGradient id="curveAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#818CF8" stop-opacity="0.4" />
+                  <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.02" />
+                </linearGradient>
+                <linearGradient id="curveLineGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#4F46E5" />
+                  <stop offset="55%" stop-color="#818CF8" />
+                  <stop offset="100%" stop-color="#E0E7FF" />
+                </linearGradient>
+              </defs>
+              <path d="M 40 225 C 220 205, 340 165, 510 130 C 660 98, 780 65, 880 34 L 880 250 L 40 250 Z" fill="url(#curveAreaGrad)" />
+              <path d="M 40 225 C 220 205, 340 165, 510 130 C 660 98, 780 65, 880 34" fill="none" stroke="url(#curveLineGrad)" stroke-width="3.5" stroke-linecap="round" />
+              <g id="curve-nodes-layer"></g>
+            </svg>
+          </div>
+
+          <div class="curve-detail-panel" id="curve-detail-panel">
+            <div>
+              <span class="eyebrow-pill" id="curve-detail-badge">Versión Activa</span>
+              <h3 id="curve-detail-title" style="font-size:1.6rem;font-weight:600;margin-top:12px;color:#fff;">v3.6.1</h3>
+              <div class="curve-detail__meta">
+                <span class="release-chip tabular" id="curve-detail-build">Build 18</span>
+                <span class="release-chip tabular" id="curve-detail-date">2026-12-09</span>
+                <span class="release-chip tabular" id="curve-detail-size">9.53 MB</span>
+              </div>
+            </div>
+            <ul class="curve-detail__notes" id="curve-detail-notes"></ul>
+          </div>
+
+          <div class="history-drawer-btn-wrap">
+            <button type="button" id="toggle-full-history-btn" class="btn-cta-ghost" style="padding:10px 20px;font-size:0.84rem;">Ver historial completo</button>
+          </div>
+
+          <div class="history-full-list" id="history-list" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESCARGA -->
+    <section class="section-block download-section" id="descarga">
+      <div class="grid-floor" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow-pill">07 · Descarga Oficial Android</span>
+          <h2>Descarga <span class="gradient-text">UAX APK</span> y mantente al día.</h2>
+          <p>
+            El servidor conserva únicamente el binario APK más reciente para ahorrar almacenamiento manteniendo intacto
+            todo el registro histórico.
+          </p>
+        </div>
+
+        <div class="download-grid reveal">
+          <div class="release-tilt-card">
+            <div class="release-head">
+              <span class="eyebrow-pill">Release Activo en Servidor</span>
+              <div class="release-meta-chips">
+                <span class="release-chip tabular" id="rel-build">Build 18</span>
+                <span class="release-chip tabular" id="rel-size">9.53 MB</span>
+                <span class="release-chip tabular" id="rel-date">2026-12-09</span>
+              </div>
+            </div>
+
+            <div class="release-version-big tabular" id="rel-version">v3.6.1</div>
+
+            <ul class="release-changelog" id="rel-changelog">
+              <li>Control de Asistencia reparado sin valores NaN y con barras reales</li>
+              <li>Reporte de Notas ERP dinámico (AP1–AP3, Fórmula y Meta AP3)</li>
+              <li>Consultas ERP más rápidas y servidor único unificado</li>
+            </ul>
+
+            <div class="sha-box">
+              <span id="rel-sha">SHA-256: 8f9c2e4b7d1a6f30e9c5b4a21d7e8f60a3c1b9e4d2f8a7c6e5b3d1a9f0c4e2b8</span>
+              <button type="button" id="copy-sha-btn" class="sha-copy-btn">Copiar SHA</button>
+            </div>
+
+            <div class="hero__actions" style="justify-content:flex-start;">
+              <a href="/apk/uax-latest.apk" class="btn-cta-primary" id="card-download-btn" data-server-link="Descargando uax-v3.6.1.apk (9.53 MB · Build 18).">
+                <span id="card-download-label">Descargar uax-v3.6.1.apk</span>
+                <span class="btn-cta-primary__circle" aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="qr-card">
+            <div class="qr-frame" aria-label="Código QR descarga directa UAX APK">
+              <img src="/qr-download.svg?v=20261209-final" alt="Código QR descarga directa UAX APK" />
+            </div>
+            <strong>Escanea desde tu Android</strong>
+            <p>Apunta tu cámara al código QR para descargar e instalar directamente <code>uax.uax</code>.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section-block" id="faq">
+      <div class="container faq-grid">
+        <div class="faq-side reveal">
+          <span class="eyebrow-pill">Preguntas frecuentes</span>
+          <h2>Nuestras preguntas <span class="gradient-text">más frecuentes</span></h2>
+          <p>¿No encuentras lo que buscas? Revisa el <a href="/version.json" data-server-link="JSON público /version.json · v3.6.1 (Build 18).">historial técnico</a> o el proceso paso a paso.</p>
+          <a href="#proceso" class="btn-cta-primary"><span>Ver proceso</span><span class="btn-cta-primary__circle" aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>¿Quién puede usar UAX? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">UAX es una herramienta de uso personal para estudiantes de la UAC con acceso al ERP y al Aula Virtual. Vinculas tu cuenta una sola vez y la app se encarga del resto.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo funciona la Vigilancia Automática si una tarea ya venció? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">Si el docente va a reabrir la entrega por unos minutos, dejas tu PDF cargado en vigilancia dentro de UAX. La aplicación revisa automáticamente el estado de la tarea y realiza la entrega apenas se habilite.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo conecto mi universidad con ChatGPT o Claude? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">En Configuración dentro de UAX generas tu enlace privado MCP con un toque y lo pegas como conector en ChatGPT o Claude. Al instante tu IA podrá consultar tus cursos, horarios, compañeros y ayudarte con tus entregas, y puedes revocarlo cuando desees.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Las alertas de voz suenan aunque la app esté cerrada? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">Sí. UAX incluye un servicio nativo Android con Firebase HTTP v1 que reproduce los avisos con tu voz elegida (Kumanta, Rubi, Ultron o Comic) incluso con la pantalla apagada y sin repetir notificaciones ya enviadas.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Mis credenciales están seguras? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">Tus contraseñas y accesos MCP se guardan cifrados con AES-256-GCM en PostgreSQL, y la app se autentica con un token Bearer HMAC válido por 90 días.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo actualizo la aplicación? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer">Cuando haya una nueva versión, UAX te avisa directamente dentro de la app para descargarla e instalarla en un toque. También puedes bajar siempre el APK más reciente desde esta página o el código QR.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCESOS -->
+    <section class="section-block" style="padding-top:20px">
+      <div class="container">
+        <div class="join-grid">
+          <article class="join-card reveal" style="--reveal-delay: 0ms;">
+            <div class="join-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+            </div>
+            <h3>Instala la app en Android</h3>
+            <p>Descarga el APK oficial y empieza a unificar ERP y Aula Virtual hoy.</p>
+            <a href="/apk/uax-latest.apk" class="btn-cta-primary" data-server-link="Descarga del binario oficial /apk/uax-latest.apk."><span>Descargar APK</span><span class="btn-cta-primary__circle" aria-hidden="true">→</span></a>
+          </article>
+          <article class="join-card reveal" style="--reveal-delay: 100ms;">
+            <div class="join-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13.5 5l-3 14"/></svg>
+            </div>
+            <h3>Consulta el estado en vivo</h3>
+            <p>Revisa la versión activa, el tamaño y el historial desde el JSON público.</p>
+            <a href="/version.json" class="btn-cta-primary" data-server-link="JSON público /version.json · v3.6.1 (Build 18 · 9.53 MB)."><span>Ver version.json</span><span class="btn-cta-primary__circle" aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="final-cta">
+      <div class="final-cta__glow" aria-hidden="true"></div>
+      <div class="container reveal">
+        <h2>Empieza hoy con <span class="gradient-text">UAX</span></h2>
+        <p>Instala la app, vincula tu cuenta UAC una sola vez y deja que el asistente se encargue de tus clases, notas y entregas.</p>
+        <a href="/apk/uax-latest.apk" class="btn-cta-primary" data-server-link="Descargando binario oficial uax-v3.6.1.apk."><span>Descargar APK</span><span class="btn-cta-primary__circle" aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>UAX · Ecosistema Académico UAC — Hecho para estudiantes de la Universidad Andina del Cusco</span>
+        <nav class="site-footer__links" aria-label="Accesos del portal">
+          <a href="#top">Inicio</a>
+          <a href="#modulos">Pantallas</a>
+          <a href="#funciones">Funciones</a>
+          <a href="#ia-mcp">IA MCP</a>
+          <a href="#proceso">Proceso</a>
+          <a href="#versiones">Versiones</a>
+          <a href="#descarga">Descargar APK</a>
+          <a href="#faq">Preguntas</a>
+          <a href="/version.json" data-server-link="Ruta pública /version.json del servidor Bun.">version.json</a>
+          <a href="/publicar">Publicar</a>
+          <button type="button" id="replay-intro-btn">↺ Repetir intro</button>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Notificación Toast (sin alert) -->
+    <div id="uax-toast" class="uax-toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js?v=20261209-final" defer></script>
+  </body>
+</html>
