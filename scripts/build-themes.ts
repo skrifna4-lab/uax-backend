@@ -451,7 +451,7 @@ ${s(`:is(
   .course-card__pct, .ch-pill--sec, .ch-teacher-avatar, .ch-progress-pill,
   .ct-unit-tag, .ct-gen-ver, .course-card__ver, .ct-mod-pill, .ct-user-circle,
   .act-badge, .act-chip-muted, .act-upload-count,
-  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill,
+  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill, .module-head__badge,
   .grade-card__code, .att-card__code, .task-row-card__course, .survey-card__tag, .upd-pill, .upd-release-card__tag,
   .urgent-banner__badge, .cu-badge, .activity-chip, .task-card__course-pill
 )`)} {
@@ -469,9 +469,15 @@ ${s(':is(.course-card__badge, .act-hero__icon, .ct-gen-icon, .ct-cat-icon, .mp-u
   border: var(--t-border) !important;
   color: var(--t-accent-ink) !important;
 }
-${s(':is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok, .schedule-card__day)')} {
+${s(':is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok)')} {
   background: var(--t-ok-bg) !important;
   border: 1px solid var(--t-ok-border) !important;
+  color: var(--t-ok-ink) !important;
+}
+${s('.schedule-card__day')} {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
   color: var(--t-ok-ink) !important;
 }
 ${s(':is(.act-date-box strong.is-amber, .att-risk-pill.is-warn, .upd-pill--warn, .grade-card__score.is-warn)')} {
@@ -513,7 +519,7 @@ ${s(`:is(
 ${s(`:is(
   .ch-btn--ghost, .act-btn--ghost, .fp-btn--ghost, .mp-btn--ghost, .mp-update-card__cta:not(.is-hot), .avp-btn-secondary, .avp-btn-test,
   .cfg-moodle-btn:not(.cfg-moodle-btn--danger), .cfg-moodle-cookie-row button, .cfg-cookie-all-btn,
-  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .survey-bar button,
+  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .att-toolbar button, .survey-bar button,
   .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
   .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
   .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
@@ -583,6 +589,11 @@ ${s('.bottom-nav__fab')} {
   color: var(--t-btn-ink) !important;
   border: var(--t-btn-border) !important;
   box-shadow: var(--t-btn-shadow) !important;
+}
+${s('.bottom-nav__fab svg, .bottom-nav__fab path')} {
+  stroke: var(--t-btn-ink) !important;
+  color: var(--t-btn-ink) !important;
+  filter: none !important;
 }
 ${s('.fab-menu-item')} {
   background: var(--t-card-strong) !important;
@@ -968,7 +979,7 @@ const THEMES: ThemeSpec[] = [
   {
     id: 'v4-liquid-glass-teto',
     label: 'UAX v4 — Liquid Glass Teto',
-    fontImport: "@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');",
+    fontImport: "@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');",
     fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontDisplay: "'Outfit', 'Plus Jakarta Sans', sans-serif",
     supportsWallpaper: true,
@@ -984,58 +995,63 @@ const THEMES: ThemeSpec[] = [
         onBgInk: '#FFFFFF',
         onBgSoft: 'rgba(255, 240, 239, 0.92)',
         onBgShadow: '0 2px 16px rgba(4, 1, 2, 0.92), 0 1px 4px rgba(0, 0, 0, 0.80)',
-        card: `radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 66%), radial-gradient(85% 32% at 50% 114%, rgba(240, 133, 138, 0.12) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 246, 247, 0.16) 0%, rgba(96, 24, 38, 0.13) 44%, rgba(22, 6, 12, 0.24) 100%)`,
+        card: `radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 66%), radial-gradient(85% 32% at 50% 114%, rgba(240, 133, 138, 0.13) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 246, 247, 0.15) 0%, rgba(96, 24, 38, 0.11) 44%, rgba(22, 6, 12, 0.21) 100%)`,
         cardStrong: `linear-gradient(155deg, rgba(148, 42, 58, 0.36) 0%, rgba(34, 10, 18, 0.56) 50%, rgba(102, 26, 40, 0.38) 100%)`,
         tile: `linear-gradient(155deg, rgba(255, 244, 244, 0.13) 0%, rgba(255, 220, 224, 0.06) 100%)`,
         tileHover: `linear-gradient(155deg, rgba(255, 244, 244, 0.22) 0%, rgba(240, 133, 138, 0.14) 100%)`,
         dock: `linear-gradient(162deg, rgba(255, 240, 242, 0.20) 0%, rgba(56, 14, 24, 0.32) 52%, rgba(255, 228, 232, 0.14) 100%)`,
         dockItem: 'rgba(255, 244, 244, 0.86)',
-        dockActiveBg: 'rgba(255, 240, 242, 0.22)',
+        dockActiveBg: 'linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(240, 133, 138, 0.22) 55%, rgba(255, 240, 240, 0.14) 100%)',
         dockActiveInk: '#FFFFFF',
         topbarBg: 'transparent',
-        border: '1px solid rgba(255, 240, 242, 0.24)',
-        borderStrong: '1px solid rgba(255, 248, 248, 0.34)',
+        border: '1px solid rgba(255, 240, 242, 0.22)',
+        borderStrong: '1px solid rgba(255, 248, 248, 0.32)',
         shadow: '0 16px 34px rgba(3, 1, 2, 0.48), 0 4px 12px rgba(3, 1, 2, 0.28), inset 0 1px 4px rgba(255, 255, 255, 0.22), inset 0 -6px 14px rgba(240, 133, 138, 0.14), inset 1px 0 4px rgba(255, 255, 255, 0.10)',
-        dockShadow: '0 18px 40px rgba(3, 1, 2, 0.54), inset 0 1px 4px rgba(255, 255, 255, 0.24), inset 0 -6px 14px rgba(240, 133, 138, 0.15)',
+        dockShadow: '0 20px 44px rgba(4, 1, 3, 0.50), inset 0 1px 4px rgba(255, 255, 255, 0.24), inset 0 -6px 14px rgba(240, 133, 138, 0.15)',
         accent: '#F0858A',
         accentInk: '#FFD8D6',
         accentSoft: 'rgba(235, 92, 102, 0.28)',
-        accentBorder: 'rgba(255, 216, 214, 0.36)',
+        accentBorder: 'rgba(255, 216, 214, 0.34)',
         highlightInk: '#FFF4C8',
         highlightSoft: 'rgba(250, 237, 183, 0.18)',
-        btnBg: 'linear-gradient(145deg, rgba(245, 114, 120, 0.90), rgba(182, 42, 54, 0.92))',
+        btnBg: 'radial-gradient(76% 42% at 50% 6%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(155deg, rgba(242, 92, 98, 0.88) 0%, rgba(168, 34, 46, 0.90) 62%, rgba(224, 76, 78, 0.86) 100%)',
         btnInk: '#FFFFFF',
-        btnBorder: '1px solid rgba(255, 240, 240, 0.45)',
-        btnShadow: 'inset 0 1px 4px rgba(255, 255, 255, 0.26), 0 8px 20px rgba(224, 76, 78, 0.42)',
+        btnBorder: '1px solid rgba(255, 240, 240, 0.44)',
+        btnShadow: '0 10px 24px rgba(178, 36, 48, 0.42), inset 0 1.5px 3px rgba(255, 255, 255, 0.36), inset 0 -3px 6px rgba(78, 10, 18, 0.36)',
         ghostBg: 'linear-gradient(155deg, rgba(255, 244, 244, 0.15) 0%, rgba(255, 220, 224, 0.08) 100%)',
         ghostInk: '#FFFFFF',
         ghostBorder: '1px solid rgba(255, 238, 240, 0.24)',
         okInk: '#A7F3D0',
         okBg: 'rgba(16, 185, 129, 0.24)',
-        okBorder: 'rgba(167, 243, 208, 0.38)',
+        okBorder: 'rgba(167, 243, 208, 0.36)',
         warnInk: '#FDE68A',
         warnBg: 'rgba(245, 158, 11, 0.26)',
-        warnBorder: 'rgba(253, 230, 138, 0.38)',
+        warnBorder: 'rgba(253, 230, 138, 0.36)',
         dangerInk: '#FECACA',
         dangerBg: 'rgba(239, 68, 68, 0.28)',
-        dangerBorder: 'rgba(254, 202, 202, 0.42)',
+        dangerBorder: 'rgba(254, 202, 202, 0.40)',
         infoInk: '#BAE6FD',
         infoBg: 'rgba(56, 189, 248, 0.24)',
-        infoBorder: 'rgba(186, 230, 253, 0.36)',
-        backdropBlur: 'blur(4px) saturate(205%) contrast(1.05) brightness(1.07)',
+        infoBorder: 'rgba(186, 230, 253, 0.34)',
+        backdropBlur: 'blur(3.5px) saturate(210%) contrast(1.05) brightness(1.08)',
         backdropStrongBlur: 'blur(8px) saturate(210%) brightness(1.05)',
-        backdropDockBlur: 'blur(6px) saturate(205%) brightness(1.06)',
+        backdropDockBlur: 'blur(6px) saturate(210%) brightness(1.08)',
         wallpaperVeil: 'linear-gradient(180deg, rgba(12, 3, 7, 0.46) 0%, rgba(9, 2, 6, 0.32) 48%, rgba(12, 3, 8, 0.58) 100%)',
         wallpaperFilter: 'blur(0px) brightness(0.64) contrast(1.08) saturate(1.12)',
         radiusCard: '28px',
-        radiusTile: '18px',
-        radiusBtn: '16px',
-        radiusDock: '28px',
+        radiusTile: '20px',
+        radiusBtn: '9999px',
+        radiusDock: '9999px',
         patternOpacity: '0.02',
       },
     },
     extraCss: `
-/* Topbar de subpáginas Liquid Glass flotando directo sobre el wallpaper como en el HTML v4 original */
+/* Header, dock y botones Liquid Glass estilo cápsula 1:1 con las capturas originales */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header {
+  border-radius: 9999px !important;
+  backdrop-filter: blur(5px) saturate(205%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(205%) brightness(1.06) !important;
+}
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar, .act-topbar) {
   background: transparent !important;
   backdrop-filter: none !important;
@@ -1048,12 +1064,162 @@ const THEMES: ThemeSpec[] = [
   color: var(--t-on-bg-ink) !important;
   text-shadow: var(--t-on-bg-shadow) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn:not(.ct-icon-btn--live)) {
-  background: linear-gradient(158deg, rgba(255, 246, 247, 0.16) 0%, rgba(96, 24, 38, 0.13) 44%, rgba(22, 6, 12, 0.24) 100%) !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn:not(.ct-icon-btn--live), .module-head__back, .app-header__icon-btn--bell) {
+  border-radius: 9999px !important;
+  background: radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.17) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 246, 247, 0.15) 0%, rgba(96, 24, 38, 0.11) 44%, rgba(22, 6, 12, 0.21) 100%) !important;
   backdrop-filter: blur(4px) saturate(205%) contrast(1.05) brightness(1.07) !important;
   -webkit-backdrop-filter: blur(4px) saturate(205%) contrast(1.05) brightness(1.07) !important;
   border: 1px solid rgba(255, 240, 242, 0.26) !important;
   box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.22), 0 8px 18px rgba(3, 1, 2, 0.36) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.courses-search, .ct-search) {
+  border-radius: 9999px !important;
+}
+
+/* Tareas Recientes totalmente translúcidas (sin caja oscura detrás) */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card {
+  border-radius: 30px !important;
+  background: var(--t-card) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__img {
+  display: none !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.task-card__media, .task-card__scrim, .task-card__footer) {
+  background: transparent !important;
+  background-image: none !important;
+  border-top: none !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.task-card__type, .task-card__course-pill) {
+  border-radius: 9999px !important;
+  background: rgba(255, 244, 244, 0.16) !important;
+  border: 1px solid rgba(255, 240, 242, 0.26) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__due-badge {
+  border-radius: 9999px !important;
+  background: var(--t-btn-bg) !important;
+  border: 1px solid rgba(255, 240, 240, 0.40) !important;
+  color: #FFFFFF !important;
+}
+
+/* Actividades en Home */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .activity-card__accent {
+  display: none !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .activity-card__check {
+  border-radius: 9999px !important;
+  background: rgba(255, 244, 244, 0.14) !important;
+  border: 1px solid rgba(255, 240, 242, 0.28) !important;
+}
+
+/* Mis Cursos, Detalle de Curso, Horario, Notas, Asistencia, Perfil */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-card__badge {
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, rgba(240, 104, 110, 0.72), rgba(168, 36, 48, 0.78)) !important;
+  border: 1px solid rgba(255, 240, 240, 0.34) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-card__bar-fill, .ch-progress-bar__fill) {
+  background: linear-gradient(90deg, #E04C4E 0%, #F4777F 55%, #FAEDB7 100%) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-card__hours, .ch-progress-pill) {
+  background: rgba(16, 185, 129, 0.24) !important;
+  border: 1px solid rgba(167, 243, 208, 0.30) !important;
+  color: #A7F3D0 !important;
+  border-radius: 9999px !important;
+  padding: 3px 10px !important;
+  font-weight: 700 !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-card__ver, .ct-gen-ver) {
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  padding: 2px 4px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.ct-gen-icon, .ct-cat-icon, .mp-update-card__icon) {
+  border-radius: 9999px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ch-teacher-avatar {
+  border-radius: 9999px !important;
+  background: linear-gradient(155deg, rgba(240, 104, 110, 0.78), rgba(168, 36, 48, 0.84)) !important;
+  border: 1px solid rgba(255, 240, 240, 0.34) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .grade-card__score {
+  border-radius: 9999px !important;
+  min-width: 48px !important;
+  height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(240, 104, 110, 0.24) !important;
+  border: 1px solid rgba(255, 216, 214, 0.28) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .grade-needed {
+  background: rgba(245, 158, 11, 0.26) !important;
+  color: #FDE68A !important;
+  border-radius: 9999px !important;
+  padding: 4px 12px !important;
+  border: 1px solid rgba(253, 230, 138, 0.34) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.grade-card__code, .att-card__code) {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: rgba(255, 224, 228, 0.88) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.grades-sem-select, .att-sem-select) {
+  border-radius: 9999px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .att-toolbar button {
+  background: var(--t-btn-bg) !important;
+  color: #FFFFFF !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+  border-radius: 9999px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .att-card__head span {
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.att-chip, .att-risk-pill) {
+  border-radius: 9999px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .schedule-card__time {
+  border-radius: 9999px !important;
+  background: rgba(255, 244, 244, 0.12) !important;
+  border: 1px solid rgba(255, 240, 242, 0.20) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .mp-stat-card {
+  border-radius: 26px !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .mp-update-card {
+  border-radius: 30px !important;
+}
+
+/* Dock píldora + burbuja activa + esfera 3D central con flecha blanca */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav {
+  border-radius: 9999px !important;
+  backdrop-filter: blur(6px) saturate(210%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(210%) brightness(1.08) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__item.is-active {
+  border-radius: 9999px !important;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.42), inset 0 -2px 5px rgba(224, 76, 78, 0.22), 0 6px 16px rgba(178, 36, 48, 0.24) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__fab {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 30% 22%, rgba(255, 232, 232, 0.94) 0%, rgba(232, 82, 86, 0.90) 36%, rgba(128, 22, 34, 0.95) 100%) !important;
+  border: 1.5px solid rgba(255, 245, 244, 0.72) !important;
+  box-shadow: 0 16px 32px rgba(208, 46, 56, 0.60), inset 0 2.5px 3px rgba(255, 255, 255, 0.85), inset 0 -4px 8px rgba(64, 8, 16, 0.56), inset 0 -1.5px 2px rgba(250, 237, 183, 0.45) !important;
 }
 `,
   },

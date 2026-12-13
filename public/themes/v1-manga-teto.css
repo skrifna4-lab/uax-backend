@@ -373,7 +373,7 @@ html[data-uax-theme="v1-manga-teto"] #uax-theme-wallpaper,
   .course-card__pct, .ch-pill--sec, .ch-teacher-avatar, .ch-progress-pill,
   .ct-unit-tag, .ct-gen-ver, .course-card__ver, .ct-mod-pill, .ct-user-circle,
   .act-badge, .act-chip-muted, .act-upload-count,
-  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill,
+  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill, .module-head__badge,
   .grade-card__code, .att-card__code, .task-row-card__course, .survey-card__tag, .upd-pill, .upd-release-card__tag,
   .urgent-banner__badge, .cu-badge, .activity-chip, .task-card__course-pill
 ) {
@@ -391,9 +391,15 @@ html[data-uax-theme="v1-manga-teto"] #uax-theme-wallpaper,
   border: var(--t-border) !important;
   color: var(--t-accent-ink) !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok, .schedule-card__day) {
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok) {
   background: var(--t-ok-bg) !important;
   border: 1px solid var(--t-ok-border) !important;
+  color: var(--t-ok-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .schedule-card__day {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
   color: var(--t-ok-ink) !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.act-date-box strong.is-amber, .att-risk-pill.is-warn, .upd-pill--warn, .grade-card__score.is-warn) {
@@ -435,7 +441,7 @@ html[data-uax-theme="v1-manga-teto"] #uax-theme-wallpaper,
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
   .ch-btn--ghost, .act-btn--ghost, .fp-btn--ghost, .mp-btn--ghost, .mp-update-card__cta:not(.is-hot), .avp-btn-secondary, .avp-btn-test,
   .cfg-moodle-btn:not(.cfg-moodle-btn--danger), .cfg-moodle-cookie-row button, .cfg-cookie-all-btn,
-  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .survey-bar button,
+  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .att-toolbar button, .survey-bar button,
   .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
   .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
   .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
@@ -505,6 +511,11 @@ html[data-uax-theme="v1-manga-teto"] #uax-theme-wallpaper,
   color: var(--t-btn-ink) !important;
   border: var(--t-btn-border) !important;
   box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .bottom-nav__fab svg, .bottom-nav__fab path {
+  stroke: var(--t-btn-ink) !important;
+  color: var(--t-btn-ink) !important;
+  filter: none !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .fab-menu-item {
   background: var(--t-card-strong) !important;
