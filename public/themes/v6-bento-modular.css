@@ -1,187 +1,513 @@
-/* UAX Theme v6 — Bento Modular Apple × Notion × Things 3 (Claro + Oscuro) */
+/* UAX v6 — Bento Modular (Apple × Notion) — UAX Theme Engine v2.0 (All-Pages Unified Pack) */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) {
-  --t-bg: #F3F4F7;
-  --t-card: #FFFFFF;
-  --t-tile: #F5F7FA;
-  --t-line: rgba(15, 23, 42, 0.06);
+  --t-stage: #E6E9EE;
+  --t-screen-bg: #F3F4F7;
+  --t-screen-img: none;
+  --t-screen-size: auto;
   --t-ink: #111827;
   --t-soft: #4B5563;
-  --t-muted: #9CA3AF;
-  --t-sky: #0284C7;
-  --t-sky-bg: rgba(14, 165, 233, 0.12);
-  --t-teal: #0D9488;
-  --t-teal-bg: rgba(20, 184, 166, 0.14);
-  --t-rose: #E11D48;
-  --t-rose-bg: rgba(225, 29, 72, 0.11);
-  --t-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --t-faint: #6B7280;
+  --t-on-bg-ink: #111827;
+  --t-on-bg-soft: #4B5563;
+  --t-on-bg-shadow: none;
+  --t-card: #FFFFFF;
+  --t-card-strong: #FFFFFF;
+  --t-tile: #F5F7FA;
+  --t-tile-hover: #EBEEF3;
   --t-dock: rgba(255, 255, 255, 0.90);
-  --t-dock-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --t-dock-item: #4B5563;
+  --t-dock-active-bg: rgba(2, 132, 199, 0.12);
+  --t-dock-active-ink: #0284C7;
+  --t-topbar-bg: rgba(255, 255, 255, 0.88);
+  --t-border: 1px solid rgba(15, 23, 42, 0.075);
+  --t-border-strong: 1px solid rgba(15, 23, 42, 0.13);
+  --t-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --t-dock-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --t-accent: #0284C7;
+  --t-accent-ink: #0369A1;
+  --t-accent-soft: rgba(14, 165, 233, 0.12);
+  --t-accent-border: rgba(2, 132, 199, 0.24);
+  --t-hi-ink: #0D9488;
+  --t-hi-soft: rgba(20, 184, 166, 0.12);
+  --t-btn-bg: #0284C7;
+  --t-btn-ink: #FFFFFF;
+  --t-btn-border: 1px solid #0284C7;
+  --t-btn-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  --t-ghost-bg: #F1F5F9;
+  --t-ghost-ink: #111827;
+  --t-ghost-border: 1px solid rgba(15, 23, 42, 0.09);
+  --t-ok-ink: #0F766E;
+  --t-ok-bg: rgba(20, 184, 166, 0.13);
+  --t-ok-border: rgba(13, 148, 136, 0.25);
+  --t-warn-ink: #B45309;
+  --t-warn-bg: rgba(217, 119, 6, 0.12);
+  --t-warn-border: rgba(217, 119, 6, 0.25);
+  --t-danger-ink: #BE123C;
+  --t-danger-bg: rgba(225, 29, 72, 0.11);
+  --t-danger-border: rgba(225, 29, 72, 0.25);
+  --t-info-ink: #0369A1;
+  --t-info-bg: rgba(14, 165, 233, 0.12);
+  --t-info-border: rgba(2, 132, 199, 0.24);
+  --t-blur: none;
+  --t-blur-strong: none;
+  --t-blur-dock: blur(14px);
+  --t-veil: transparent;
+  --t-wp-filter: none;
+  --t-radius-card: 20px;
+  --t-radius-tile: 14px;
+  --t-radius-btn: 12px;
+  --t-radius-dock: 24px;
+  --t-pattern-op: 0.02;
+  --t-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :is(html[data-uax-theme="v6-bento-modular"][data-uax-mode="dark"], .uax-preview-stage[data-uax-theme="v6-bento-modular"][data-uax-mode="dark"]) {
-  --t-bg: #0F1216;
-  --t-card: #171C22;
-  --t-tile: #1F262F;
-  --t-line: rgba(255, 255, 255, 0.075);
+  --t-stage: #07090C;
+  --t-screen-bg: #0F1216;
+  --t-screen-img: none;
+  --t-screen-size: auto;
   --t-ink: #F3F4F6;
   --t-soft: #9CA3AF;
-  --t-muted: #6B7280;
-  --t-sky: #38BDF8;
-  --t-sky-bg: rgba(56, 189, 248, 0.15);
-  --t-teal: #2DD4BF;
-  --t-teal-bg: rgba(45, 212, 191, 0.16);
-  --t-rose: #FB7185;
-  --t-rose-bg: rgba(251, 113, 133, 0.16);
-  --t-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
-  --t-dock: rgba(23, 28, 34, 0.92);
-  --t-dock-shadow: 0 16px 38px rgba(0, 0, 0, 0.56);
+  --t-faint: #6B7280;
+  --t-on-bg-ink: #F3F4F6;
+  --t-on-bg-soft: #9CA3AF;
+  --t-on-bg-shadow: none;
+  --t-card: #171C22;
+  --t-card-strong: #1D242C;
+  --t-tile: #1F262F;
+  --t-tile-hover: #27303C;
+  --t-dock: rgba(23, 28, 34, 0.90);
+  --t-dock-item: #9CA3AF;
+  --t-dock-active-bg: rgba(56, 189, 248, 0.16);
+  --t-dock-active-ink: #38BDF8;
+  --t-topbar-bg: rgba(23, 28, 34, 0.88);
+  --t-border: 1px solid rgba(255, 255, 255, 0.08);
+  --t-border-strong: 1px solid rgba(255, 255, 255, 0.15);
+  --t-shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
+  --t-dock-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
+  --t-accent: #38BDF8;
+  --t-accent-ink: #7DD3FC;
+  --t-accent-soft: rgba(56, 189, 248, 0.14);
+  --t-accent-border: rgba(56, 189, 248, 0.30);
+  --t-hi-ink: #2DD4BF;
+  --t-hi-soft: rgba(45, 212, 191, 0.14);
+  --t-btn-bg: #0284C7;
+  --t-btn-ink: #FFFFFF;
+  --t-btn-border: 1px solid rgba(56, 189, 248, 0.35);
+  --t-btn-shadow: 0 6px 16px rgba(2, 132, 199, 0.34);
+  --t-ghost-bg: #1F262F;
+  --t-ghost-ink: #F3F4F6;
+  --t-ghost-border: 1px solid rgba(255, 255, 255, 0.10);
+  --t-ok-ink: #2DD4BF;
+  --t-ok-bg: rgba(45, 212, 191, 0.14);
+  --t-ok-border: rgba(45, 212, 191, 0.30);
+  --t-warn-ink: #FBBF24;
+  --t-warn-bg: rgba(251, 191, 36, 0.15);
+  --t-warn-border: rgba(251, 191, 36, 0.30);
+  --t-danger-ink: #FB7185;
+  --t-danger-bg: rgba(251, 113, 133, 0.16);
+  --t-danger-border: rgba(251, 113, 133, 0.32);
+  --t-info-ink: #7DD3FC;
+  --t-info-bg: rgba(56, 189, 248, 0.14);
+  --t-info-border: rgba(56, 189, 248, 0.28);
+  --t-blur: none;
+  --t-blur-strong: none;
+  --t-blur-dock: blur(14px);
+  --t-veil: transparent;
+  --t-wp-filter: none;
+  --t-radius-card: 20px;
+  --t-radius-tile: 14px;
+  --t-radius-btn: 12px;
+  --t-radius-dock: 24px;
+  --t-pattern-op: 0.05;
 }
 
 html[data-uax-theme="v6-bento-modular"] body,
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-shell {
-  background-color: var(--t-bg) !important;
-  background-image:
-    radial-gradient(ellipse 60% 42% at 18% 8%, rgba(14, 165, 233, 0.09), transparent 60%),
-    radial-gradient(ellipse 52% 40% at 86% 90%, rgba(20, 184, 166, 0.09), transparent 58%) !important;
-  font-family: 'Inter', var(--font-sans) !important;
+.uax-preview-stage[data-uax-theme="v6-bento-modular"] {
+  background-color: var(--t-screen-bg) !important;
+  background-image: var(--t-screen-img) !important;
+  background-size: var(--t-screen-size) !important;
+  color: var(--t-ink) !important;
+  font-family: var(--t-font-body) !important;
+}
+html[data-uax-theme="v6-bento-modular"] {
+  background-color: var(--t-stage) !important;
   color: var(--t-ink) !important;
 }
 
-/* Header estático estilo Bento Card */
+html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
+.uax-preview-stage[data-uax-theme="v6-bento-modular"] .uax-preview-wallpaper {
+  display: none !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-shell {
+  background: transparent !important;
+  color: var(--t-ink) !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== HEADERS & TOPBARS (Siempre estáticos, jamás fixed sobre status bar) ===== */
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header {
   position: relative !important;
+  padding: 10px 13px !important;
+  border-radius: var(--t-radius-card) !important;
+  background: var(--t-card) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.course-topbar, .act-topbar, .module-head) {
+  position: relative !important;
+  top: auto !important;
+  background: var(--t-topbar-bg) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border-radius: var(--t-radius-card) !important;
   padding: 10px 12px !important;
-  border-radius: 22px !important;
-  background: var(--t-card) !important;
-  border: 1px solid var(--t-line) !important;
-  box-shadow: var(--t-shadow) !important;
+  margin-bottom: 12px !important;
+  border: var(--t-border) !important;
 }
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__sub {
-  color: var(--t-soft) !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__name {
-  color: var(--t-ink) !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__avatar-wrap {
-  background: linear-gradient(145deg, #0EA5E9, #0D9488) !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__icon-btn--live {
-  background: var(--t-rose-bg) !important;
-  color: var(--t-rose) !important;
-  border: 1px solid rgba(225, 29, 72, 0.22) !important;
-  box-shadow: none !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__icon-btn--bell {
-  background: var(--t-tile) !important;
-  color: var(--t-ink) !important;
-  border: 1px solid var(--t-line) !important;
-}
-
-/* Tarjetas Bento */
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
-  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
-  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .course-hero, .course-tabpanel,
-  .ct-gen-card, .ct-unit-card, .ct-cat-card, .act-card, .act-table-card, .uax-sheet
-) {
-  background: var(--t-card) !important;
-  border: 1px solid var(--t-line) !important;
-  box-shadow: var(--t-shadow) !important;
-  color: var(--t-ink) !important;
-  border-radius: 22px !important;
-}
-
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .next-class-card__icon {
-  background: var(--t-teal-bg) !important;
-  color: var(--t-teal) !important;
-  border-radius: 14px !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .next-class-card__room {
-  background: var(--t-sky-bg) !important;
-  color: var(--t-sky) !important;
-  border-radius: 10px !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .urgent-banner__badge {
-  background: var(--t-rose-bg) !important;
-  color: var(--t-rose) !important;
-  border-radius: 999px !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
-  .urgent-banner__btn, .task-card__cta, .task-card__course-pill, .cfg-upd-btn,
-  .task-sheet__btn, .urgent-sheet__submit, .notif-sheet__cta
-) {
-  background: #0284C7 !important;
-  color: #FFFFFF !important;
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .module-head {
+  background: transparent !important;
   border: none !important;
-  border-radius: 999px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
 }
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__sub,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .course-topbar__eyebrow,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .act-topbar__eyebrow {
+  color: var(--t-accent-ink) !important;
+  font-weight: 800 !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__name,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .course-topbar__name,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .act-topbar__name {
+  font-family: var(--t-font-display) !important;
+  color: var(--t-ink) !important;
+  text-shadow: none !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .module-head__title {
+  font-family: var(--t-font-display) !important;
+  color: var(--t-ink) !important;
+  
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .module-head__sub {
+  color: var(--t-soft) !important;
+  
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__avatar-wrap,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .mp-avatar-ring {
+  background: var(--t-btn-bg) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.app-header__icon-btn--bell, .course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn, .module-head__back) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.app-header__icon-btn--live, .ct-icon-btn--live) {
+  background: var(--t-btn-bg) !important;
+  border: var(--t-btn-border) !important;
+  color: var(--t-btn-ink) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.app-header__icon-btn svg, .course-topbar__back svg, .act-topbar__back svg, .act-refresh-btn svg, .ct-icon-btn svg, .module-head__back svg) {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+/* ===== SUPERFICIES MAESTRAS DE TARJETA (TODAS LAS PÁGINAS) ===== */
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
-  .section-head__title, .next-class-card__course, .urgent-banner__title, .activity-card__title, .module-head__title, .mp-hero-name
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
+) {
+  background: var(--t-card) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-card) !important;
+}
+/* Reaplicar background completo con !important (porque background-image:none arriba resetearía degradados en var(--t-card)) */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
+) {
+  background: var(--t-card) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.uax-sheet, .avp-preview-sheet, .urgent-sheet, .notif-sheet) {
+  background: var(--t-card-strong) !important;
+  backdrop-filter: var(--t-blur-strong) !important;
+  -webkit-backdrop-filter: var(--t-blur-strong) !important;
+  border: var(--t-border-strong) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-card) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.course-card__pattern, .course-hero__pattern, .activity-card__watermark) {
+  opacity: var(--t-pattern-op) !important;
+}
+
+/* ===== SUB-BLOQUES INTERIORES / TILES ANIDADOS ===== */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
+  .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
+  .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
+  .cfg-tile, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
+  .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
+) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-tile) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .act-dropzone {
+  border-style: dashed !important;
+}
+
+/* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .course-card__name, .course-hero__title, .ch-teacher-info strong, .cu-text h2, .ct-section-head h2, .ct-gen-mid strong, .ct-unit-head-text h3,
+  .ct-act-left strong, .ct-cat-info strong, .ct-cat-item__top strong, .ct-user-grade-info strong, .ct-user-avg-box strong,
+  .ct-grade-item__left h3, .ct-part-mid strong, .ct-comp-item,
+  .act-hero__title, .act-card h3, .act-card__eyebrow, .act-date-box strong, .act-status-strip strong,
+  .act-ref-file__meta strong, .act-grade-head h3, .act-grade-box strong, .act-grader-info strong,
+  .act-table-head h3, .act-divide-row strong, .act-file-row__info strong, .act-upload-head h3,
+  .act-dropzone strong, .act-dl-prompt h4, .act-dl-prompt__name, .act-dl-status-bar strong,
+  .schedule-card__info strong,
+  .mp-fullname, .mp-update-card__info strong, .mp-stat-card strong, .mp-shortcut strong,
+  .cfg-update-card__title-row strong, .cfg-moodle-card__head strong, .cfg-tile strong, .cfg-row strong, .cfg-db-metric strong,
+  .avp-head h3, .avp-toggle-row strong, .avp-label, .profile-modern__title, .pf-label,
+  .grades-summary strong, .grade-card h2, .grade-ap-cell__prom, .att-card__head h2,
+  .task-row-card h2, .survey-card h2, .sv-teacher strong, .sv-q-card p, .ai-msg--bot,
+  .upd-status-card__meta strong, .upd-release-card__head h2, .upd-toggle-row strong,
+  .task-sheet__title, .urgent-banner__title, .next-class-card__course, .activity-card__title, .task-card__footer strong, .cs-sec__title
 ) {
   color: var(--t-ink) !important;
 }
+
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
-  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .module-head__sub, .activity-chip
+  .course-card__prof, .course-card__hours, .courses-search, .courses-search input::placeholder,
+  .ch-teacher-info span, .ch-progress-head, .cu-text p, .ct-gen-mid span, .ct-act-left span, .ct-cat-info span, .ct-cat-item small,
+  .ct-cat-item__foot, .ct-user-grade-info span, .ct-user-avg-box span, .ct-grade-score small, .ct-grade-item__foot, .ct-part-mail, .ct-unit-chev,
+  .act-loading, .act-chip-muted, .act-date-box span, .act-status-strip span, .act-sublabel, .act-instructions,
+  .act-ref-file__meta span, .act-grade-box span, .act-grader-info span, .act-grader-info small, .act-table-head span,
+  .act-divide-row span, .act-file-row__info small, .act-upload-head p, .act-dropzone span, .act-edit-hint,
+  .act-dl-prompt__sub, .act-dl-status-bar small, .act-viewer-bar,
+  .sch-meta, .schedule-card, .schedule-card__info span,
+  .mp-email, .mp-update-card__info p, .mp-stat-card span, .mp-shortcut span,
+  .cfg-update-card__info p, .cfg-moodle-card__head p, .cfg-tile span, .cfg-row span, .cfg-db-metric span, .cfg-moodle-meta, .cfg-moodle-trace,
+  .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
+  .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
+  .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
+  .urgent-banner__due, .urgent-banner__meta, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
 ) {
   color: var(--t-soft) !important;
 }
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .section-head__link {
-  color: var(--t-sky) !important;
+
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .section-head__title, .ct-section-head span, .act-hero__top, .sch-meta
+) {
+  color: var(--t-ink) !important;
+  
 }
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .panel-sync-btn,
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .module-head__back {
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.section-head__link, .ct-link-btn) {
+  color: var(--t-accent-ink) !important;
+  
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .courses-search input,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ct-search input,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ai-input-bar input,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.grades-sem-select, .att-sem-select) {
+  color: var(--t-ink) !important;
+  background: transparent !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.grades-sem-select, .att-sem-select) {
   background: var(--t-card) !important;
-  border: 1px solid var(--t-line) !important;
-  color: var(--t-soft) !important;
+  border: var(--t-border) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .courses-search svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ct-search svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .course-card__prof svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .mp-shortcut svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .mp-update-card__icon svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .act-hero__icon svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ct-gen-icon svg,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ct-cat-icon svg {
+  color: var(--t-accent-ink) !important;
+  stroke: currentColor !important;
 }
 
-/* Carrusel Bento */
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card {
-  background: var(--t-card) !important;
-  border: 1px solid var(--t-line) !important;
-  box-shadow: var(--t-shadow) !important;
-  border-radius: 22px !important;
+/* ===== BADGES, PILLS & CHIPS ===== */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .course-card__pct, .ch-pill--sec, .ch-teacher-avatar, .ch-progress-pill,
+  .ct-unit-tag, .ct-gen-ver, .course-card__ver, .ct-mod-pill, .ct-user-circle,
+  .act-badge, .act-chip-muted, .act-upload-count,
+  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill,
+  .grade-card__code, .att-card__code, .task-row-card__course, .survey-card__tag, .upd-pill, .upd-release-card__tag,
+  .urgent-banner__badge, .cu-badge, .activity-chip, .task-card__course-pill
+) {
+  background: var(--t-accent-soft) !important;
+  border: 1px solid var(--t-accent-border) !important;
+  color: var(--t-accent-ink) !important;
 }
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__scrim {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.62) 60%, #0F172A 100%) !important;
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.course-hero__school, .act-hero__kicker, .cu-format) {
+  background: transparent !important;
+  border: none !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.course-card__badge, .act-hero__icon, .ct-gen-icon, .ct-cat-icon, .mp-update-card__icon, .upd-status-card__icon, .next-class-card__icon) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok, .schedule-card__day) {
+  background: var(--t-ok-bg) !important;
+  border: 1px solid var(--t-ok-border) !important;
+  color: var(--t-ok-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.act-date-box strong.is-amber, .att-risk-pill.is-warn, .upd-pill--warn, .grade-card__score.is-warn) {
+  background: var(--t-warn-bg) !important;
+  color: var(--t-warn-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.act-pill-remove, .att-risk-pill.is-danger, .cu-due, .urgent-banner__badge) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .course-card__bar,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ch-progress-bar,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .cfg-db-bar,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .upd-progress-bar {
+  background: var(--t-tile) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .course-card__bar-fill,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .ch-progress-bar__fill,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .cfg-db-bar__fill,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .upd-progress-bar span {
+  background: var(--t-accent) !important;
+}
+
+/* ===== BOTONES PRIMARIOS, SECUNDARIOS Y TABS (SIN AZUL DEFECTO DESENTONANDO) ===== */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .urgent-banner__btn, .cu-btn, .ch-btn--primary, .act-btn--primary, .fp-btn--primary,
+  .mp-btn--primary, .mp-update-card__cta.is-hot, .cfg-upd-btn, .avp-btn-primary, .pf-submit, .upd-btn--primary, .upd-btn--emerald,
+  .survey-card__btn, .task-row-card__action:not(.task-row-card__action--ghost):not(.task-row-card__action--watch),
+  .notes-card button, .ai-input-bar button, .task-card__cta, .next-class-card__room, .schedule-card__room,
+  .course-tab.is-active, .sch-day.is-active, .tasks-chip.is-active, .ct-chip.is-active, .sv-mode.is-active, .avp-mode-btn.is-active,
+  .ai-msg--user
+) {
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+  border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .ch-btn--ghost, .act-btn--ghost, .fp-btn--ghost, .mp-btn--ghost, .mp-update-card__cta:not(.is-hot), .avp-btn-secondary, .avp-btn-test,
+  .cfg-moodle-btn:not(.cfg-moodle-btn--danger), .cfg-moodle-cookie-row button, .cfg-cookie-all-btn,
+  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .survey-bar button,
+  .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
+  .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
+  .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
+) {
+  background: var(--t-ghost-bg) !important;
+  color: var(--t-ghost-ink) !important;
+  border: var(--t-ghost-border) !important;
+  border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(.act-btn--danger, .act-btn--danger-outline, .cfg-moodle-btn--danger, .cfg-row--danger) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+  border: 1px solid var(--t-danger-border) !important;
+}
+
+/* ===== SELECTOR DE TEMA Y CARÁTULA TAREAS ===== */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .avp-swatch-btn {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .avp-swatch-btn.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .avp-swatch-btn span {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .avp-wp-chip {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .avp-wp-chip.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__media .task-card__title,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__media .task-card__top-badges span {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__footer {
   background: var(--t-card) !important;
-  border-top: 1px solid var(--t-line) !important;
-}
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__date,
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__date strong {
-  color: var(--t-ink) !important;
 }
 
-/* Barra inferior Bento flotante */
+/* ===== DOCK INFERIOR ADAPTADO ===== */
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav {
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: calc(10px + var(--safe-bottom)) !important;
-  width: calc(100% - 22px) !important;
-  max-width: 458px !important;
-  border-radius: 26px !important;
-  padding: 6px 8px !important;
-  min-height: 64px !important;
   background: var(--t-dock) !important;
-  backdrop-filter: blur(20px) !important;
-  border: 1px solid var(--t-line) !important;
+  backdrop-filter: var(--t-blur-dock) !important;
+  -webkit-backdrop-filter: var(--t-blur-dock) !important;
+  border: var(--t-border-strong) !important;
   box-shadow: var(--t-dock-shadow) !important;
+  border-radius: var(--t-radius-dock) !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item {
-  color: var(--t-muted) !important;
+  color: var(--t-dock-item) !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item.is-active {
-  color: var(--t-sky) !important;
+  background: var(--t-dock-active-bg) !important;
+  color: var(--t-dock-active-ink) !important;
+  border-radius: 14px !important;
+  padding: 4px 10px !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__fab {
-  width: 54px !important;
-  height: 54px !important;
-  margin-top: -18px !important;
-  border-radius: 18px !important;
-  background: linear-gradient(155deg, #0EA5E9 0%, #0D9488 100%) !important;
-  border: none !important;
-  box-shadow: 0 10px 22px rgba(14, 165, 233, 0.36), 0 0 0 4px var(--t-bg) !important;
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .fab-menu-item {
+  background: var(--t-card-strong) !important;
+  border: var(--t-border-strong) !important;
+  color: var(--t-ink) !important;
 }

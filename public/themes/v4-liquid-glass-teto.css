@@ -1,22 +1,78 @@
-/* UAX Theme v4 — Liquid Glass Teto (Modo Oscuro Único + Fondo Personalizable) */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap');
+/* UAX v4 — Liquid Glass Teto — UAX Theme Engine v2.0 (All-Pages Unified Pack) */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) {
   --t-stage: #050204;
+  --t-screen-bg: transparent;
+  --t-screen-img: none;
+  --t-screen-size: auto;
   --t-ink: #FFFFFF;
   --t-soft: rgba(255, 245, 244, 0.92);
-  --t-faint: rgba(255, 226, 224, 0.74);
+  --t-faint: rgba(255, 226, 224, 0.78);
+  --t-on-bg-ink: #FFFFFF;
+  --t-on-bg-soft: rgba(255, 240, 239, 0.92);
   --t-on-bg-shadow: 0 2px 16px rgba(4, 1, 2, 0.92), 0 1px 4px rgba(0, 0, 0, 0.80);
+  --t-card: radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 66%), radial-gradient(85% 32% at 50% 114%, rgba(240, 133, 138, 0.12) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 246, 247, 0.16) 0%, rgba(96, 24, 38, 0.13) 44%, rgba(22, 6, 12, 0.24) 100%);
+  --t-card-strong: linear-gradient(155deg, rgba(148, 42, 58, 0.36) 0%, rgba(34, 10, 18, 0.56) 50%, rgba(102, 26, 40, 0.38) 100%);
+  --t-tile: linear-gradient(155deg, rgba(255, 244, 244, 0.13) 0%, rgba(255, 220, 224, 0.06) 100%);
+  --t-tile-hover: linear-gradient(155deg, rgba(255, 244, 244, 0.22) 0%, rgba(240, 133, 138, 0.14) 100%);
+  --t-dock: linear-gradient(162deg, rgba(255, 240, 242, 0.20) 0%, rgba(56, 14, 24, 0.32) 52%, rgba(255, 228, 232, 0.14) 100%);
+  --t-dock-item: rgba(255, 244, 244, 0.86);
+  --t-dock-active-bg: rgba(255, 240, 242, 0.22);
+  --t-dock-active-ink: #FFFFFF;
+  --t-topbar-bg: transparent;
+  --t-border: 1px solid rgba(255, 240, 242, 0.24);
+  --t-border-strong: 1px solid rgba(255, 248, 248, 0.34);
+  --t-shadow: 0 16px 34px rgba(3, 1, 2, 0.48), 0 4px 12px rgba(3, 1, 2, 0.28), inset 0 1px 4px rgba(255, 255, 255, 0.22), inset 0 -6px 14px rgba(240, 133, 138, 0.14), inset 1px 0 4px rgba(255, 255, 255, 0.10);
+  --t-dock-shadow: 0 18px 40px rgba(3, 1, 2, 0.54), inset 0 1px 4px rgba(255, 255, 255, 0.24), inset 0 -6px 14px rgba(240, 133, 138, 0.15);
+  --t-accent: #F0858A;
+  --t-accent-ink: #FFD8D6;
+  --t-accent-soft: rgba(235, 92, 102, 0.28);
+  --t-accent-border: rgba(255, 216, 214, 0.36);
+  --t-hi-ink: #FFF4C8;
+  --t-hi-soft: rgba(250, 237, 183, 0.18);
+  --t-btn-bg: linear-gradient(145deg, rgba(245, 114, 120, 0.90), rgba(182, 42, 54, 0.92));
+  --t-btn-ink: #FFFFFF;
+  --t-btn-border: 1px solid rgba(255, 240, 240, 0.45);
+  --t-btn-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.26), 0 8px 20px rgba(224, 76, 78, 0.42);
+  --t-ghost-bg: linear-gradient(155deg, rgba(255, 244, 244, 0.15) 0%, rgba(255, 220, 224, 0.08) 100%);
+  --t-ghost-ink: #FFFFFF;
+  --t-ghost-border: 1px solid rgba(255, 238, 240, 0.24);
+  --t-ok-ink: #A7F3D0;
+  --t-ok-bg: rgba(16, 185, 129, 0.24);
+  --t-ok-border: rgba(167, 243, 208, 0.38);
+  --t-warn-ink: #FDE68A;
+  --t-warn-bg: rgba(245, 158, 11, 0.26);
+  --t-warn-border: rgba(253, 230, 138, 0.38);
+  --t-danger-ink: #FECACA;
+  --t-danger-bg: rgba(239, 68, 68, 0.28);
+  --t-danger-border: rgba(254, 202, 202, 0.42);
+  --t-info-ink: #BAE6FD;
+  --t-info-bg: rgba(56, 189, 248, 0.24);
+  --t-info-border: rgba(186, 230, 253, 0.36);
+  --t-blur: blur(4px) saturate(205%) contrast(1.05) brightness(1.07);
+  --t-blur-strong: blur(8px) saturate(210%) brightness(1.05);
+  --t-blur-dock: blur(6px) saturate(205%) brightness(1.06);
   --t-veil: linear-gradient(180deg, rgba(12, 3, 7, 0.46) 0%, rgba(9, 2, 6, 0.32) 48%, rgba(12, 3, 8, 0.58) 100%);
-  --t-lg-fill: linear-gradient(158deg, rgba(255, 246, 247, 0.16) 0%, rgba(96, 24, 38, 0.14) 44%, rgba(22, 6, 12, 0.28) 100%);
-  --t-lg-strong: linear-gradient(155deg, rgba(148, 42, 58, 0.40) 0%, rgba(34, 10, 18, 0.60) 50%, rgba(102, 26, 40, 0.42) 100%);
-  --t-lg-dock: linear-gradient(162deg, rgba(255, 240, 242, 0.22) 0%, rgba(56, 14, 24, 0.44) 52%, rgba(255, 228, 232, 0.16) 100%);
-  --t-lg-bevel: inset 0 1px 4px rgba(255, 255, 255, 0.24), inset 0 -6px 14px rgba(240, 133, 138, 0.15), inset 1px 0 4px rgba(255, 255, 255, 0.10);
-  --t-lg-shadow: 0 16px 34px rgba(3, 1, 2, 0.50), 0 4px 12px rgba(3, 1, 2, 0.30);
-  --t-rim: rgba(255, 232, 236, 0.24);
+  --t-wp-filter: blur(0px) brightness(0.64) contrast(1.08) saturate(1.12);
+  --t-radius-card: 28px;
+  --t-radius-tile: 18px;
+  --t-radius-btn: 16px;
+  --t-radius-dock: 28px;
+  --t-pattern-op: 0.02;
+  --t-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --t-font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 }
 
-html[data-uax-theme="v4-liquid-glass-teto"] body {
+html[data-uax-theme="v4-liquid-glass-teto"] body,
+.uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"] {
+  background-color: var(--t-screen-bg) !important;
+  background-image: var(--t-screen-img) !important;
+  background-size: var(--t-screen-size) !important;
+  color: var(--t-ink) !important;
+  font-family: var(--t-font-body) !important;
+}
+html[data-uax-theme="v4-liquid-glass-teto"] {
   background-color: var(--t-stage) !important;
   color: var(--t-ink) !important;
 }
@@ -24,165 +80,414 @@ html[data-uax-theme="v4-liquid-glass-teto"] body {
 html[data-uax-theme="v4-liquid-glass-teto"] #uax-theme-wallpaper {
   display: block !important;
   background-image: var(--uax-wallpaper-url, url("https://i.pinimg.com/736x/63/29/2c/63292c855c2395d8738fc117a79b897e.jpg")) !important;
+  filter: var(--t-wp-filter) !important;
 }
 html[data-uax-theme="v4-liquid-glass-teto"] #uax-theme-wallpaper::after {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: var(--t-veil);
+  pointer-events: none;
 }
-
 .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"] .uax-preview-wallpaper {
   display: block !important;
   background-image: var(--uax-wallpaper-url, url("https://i.pinimg.com/736x/63/29/2c/63292c855c2395d8738fc117a79b897e.jpg")) !important;
+  filter: var(--t-wp-filter) !important;
 }
 .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"] .uax-preview-wallpaper::after {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--t-veil);
+  pointer-events: none;
 }
-
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-shell {
   background: transparent !important;
-  color: var(--t-ink) !important;
+  position: relative;
   z-index: 2;
 }
 
-/* Header estático Liquid Glass */
+/* ===== HEADERS & TOPBARS (Siempre estáticos, jamás fixed sobre status bar) ===== */
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header {
   position: relative !important;
   padding: 10px 13px !important;
-  border-radius: 26px !important;
-  background: var(--t-lg-fill) !important;
-  backdrop-filter: blur(22px) saturate(1.65) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.65) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-shadow), var(--t-lg-bevel) !important;
+  border-radius: var(--t-radius-card) !important;
+  background: var(--t-card) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__sub {
-  color: #FFD8D6 !important;
-  font-weight: 700 !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar, .act-topbar, .module-head) {
+  position: relative !important;
+  top: auto !important;
+  background: var(--t-topbar-bg) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border-radius: var(--t-radius-card) !important;
+  padding: 10px 12px !important;
+  margin-bottom: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__name {
-  font-family: 'Outfit', var(--font-sans) !important;
-  color: #FFFFFF !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .module-head {
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__avatar-wrap {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(240, 133, 138, 0.6)) !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__sub,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-topbar__eyebrow,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .act-topbar__eyebrow {
+  color: var(--t-accent-ink) !important;
+  font-weight: 800 !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__icon-btn--live {
-  background: linear-gradient(145deg, rgba(245, 114, 120, 0.9), rgba(182, 42, 54, 0.92)) !important;
-  border: 1px solid rgba(255, 240, 240, 0.45) !important;
-  box-shadow: var(--t-lg-bevel), 0 8px 20px rgba(224, 76, 78, 0.42) !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__name,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-topbar__name,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .act-topbar__name {
+  font-family: var(--t-font-display) !important;
+  color: var(--t-ink) !important;
+  text-shadow: none !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__icon-btn--bell {
-  background: rgba(255, 244, 244, 0.14) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-bevel) !important;
-}
-
-/* Gotas de vidrio líquido */
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
-  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
-  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .radar-card, .task-item, .curso-hero,
-  .curso-tab-panel, .unit-card, .act-hero
-) {
-  background: var(--t-lg-fill) !important;
-  backdrop-filter: blur(22px) saturate(1.65) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.65) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-shadow), var(--t-lg-bevel) !important;
-  color: #FFFFFF !important;
-  border-radius: 26px !important;
-}
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .uax-sheet {
-  background: var(--t-lg-strong) !important;
-  backdrop-filter: blur(26px) saturate(1.7) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-shadow), var(--t-lg-bevel) !important;
-  color: #FFFFFF !important;
-}
-
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .section-head__title,
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .module-head__title {
-  font-family: 'Outfit', var(--font-sans) !important;
-  color: #FFFFFF !important;
+  font-family: var(--t-font-display) !important;
+  color: var(--t-on-bg-ink) !important;
   text-shadow: var(--t-on-bg-shadow) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .section-head__link {
-  color: #FFD8D6 !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .module-head__sub {
+  color: var(--t-on-bg-soft) !important;
   text-shadow: var(--t-on-bg-shadow) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .panel-sync-btn {
-  background: var(--t-lg-strong) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-bevel) !important;
-  color: #FFFFFF !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .app-header__avatar-wrap,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .mp-avatar-ring {
+  background: var(--t-btn-bg) !important;
 }
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.app-header__icon-btn--bell, .course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn, .module-head__back) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.app-header__icon-btn--live, .ct-icon-btn--live) {
+  background: var(--t-btn-bg) !important;
+  border: var(--t-btn-border) !important;
+  color: var(--t-btn-ink) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.app-header__icon-btn svg, .course-topbar__back svg, .act-topbar__back svg, .act-refresh-btn svg, .ct-icon-btn svg, .module-head__back svg) {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+/* ===== SUPERFICIES MAESTRAS DE TARJETA (TODAS LAS PÁGINAS) ===== */
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
-  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .activity-chip
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
+) {
+  background: var(--t-card) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-card) !important;
+}
+/* Reaplicar background completo con !important (porque background-image:none arriba resetearía degradados en var(--t-card)) */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
+) {
+  background: var(--t-card) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.uax-sheet, .avp-preview-sheet, .urgent-sheet, .notif-sheet) {
+  background: var(--t-card-strong) !important;
+  backdrop-filter: var(--t-blur-strong) !important;
+  -webkit-backdrop-filter: var(--t-blur-strong) !important;
+  border: var(--t-border-strong) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-card) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-card__pattern, .course-hero__pattern, .activity-card__watermark) {
+  opacity: var(--t-pattern-op) !important;
+}
+
+/* ===== SUB-BLOQUES INTERIORES / TILES ANIDADOS ===== */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
+  .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
+  .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
+  .cfg-tile, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
+  .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
+) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-tile) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .act-dropzone {
+  border-style: dashed !important;
+}
+
+/* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .course-card__name, .course-hero__title, .ch-teacher-info strong, .cu-text h2, .ct-section-head h2, .ct-gen-mid strong, .ct-unit-head-text h3,
+  .ct-act-left strong, .ct-cat-info strong, .ct-cat-item__top strong, .ct-user-grade-info strong, .ct-user-avg-box strong,
+  .ct-grade-item__left h3, .ct-part-mid strong, .ct-comp-item,
+  .act-hero__title, .act-card h3, .act-card__eyebrow, .act-date-box strong, .act-status-strip strong,
+  .act-ref-file__meta strong, .act-grade-head h3, .act-grade-box strong, .act-grader-info strong,
+  .act-table-head h3, .act-divide-row strong, .act-file-row__info strong, .act-upload-head h3,
+  .act-dropzone strong, .act-dl-prompt h4, .act-dl-prompt__name, .act-dl-status-bar strong,
+  .schedule-card__info strong,
+  .mp-fullname, .mp-update-card__info strong, .mp-stat-card strong, .mp-shortcut strong,
+  .cfg-update-card__title-row strong, .cfg-moodle-card__head strong, .cfg-tile strong, .cfg-row strong, .cfg-db-metric strong,
+  .avp-head h3, .avp-toggle-row strong, .avp-label, .profile-modern__title, .pf-label,
+  .grades-summary strong, .grade-card h2, .grade-ap-cell__prom, .att-card__head h2,
+  .task-row-card h2, .survey-card h2, .sv-teacher strong, .sv-q-card p, .ai-msg--bot,
+  .upd-status-card__meta strong, .upd-release-card__head h2, .upd-toggle-row strong,
+  .task-sheet__title, .urgent-banner__title, .next-class-card__course, .activity-card__title, .task-card__footer strong, .cs-sec__title
+) {
+  color: var(--t-ink) !important;
+}
+
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .course-card__prof, .course-card__hours, .courses-search, .courses-search input::placeholder,
+  .ch-teacher-info span, .ch-progress-head, .cu-text p, .ct-gen-mid span, .ct-act-left span, .ct-cat-info span, .ct-cat-item small,
+  .ct-cat-item__foot, .ct-user-grade-info span, .ct-user-avg-box span, .ct-grade-score small, .ct-grade-item__foot, .ct-part-mail, .ct-unit-chev,
+  .act-loading, .act-chip-muted, .act-date-box span, .act-status-strip span, .act-sublabel, .act-instructions,
+  .act-ref-file__meta span, .act-grade-box span, .act-grader-info span, .act-grader-info small, .act-table-head span,
+  .act-divide-row span, .act-file-row__info small, .act-upload-head p, .act-dropzone span, .act-edit-hint,
+  .act-dl-prompt__sub, .act-dl-status-bar small, .act-viewer-bar,
+  .sch-meta, .schedule-card, .schedule-card__info span,
+  .mp-email, .mp-update-card__info p, .mp-stat-card span, .mp-shortcut span,
+  .cfg-update-card__info p, .cfg-moodle-card__head p, .cfg-tile span, .cfg-row span, .cfg-db-metric span, .cfg-moodle-meta, .cfg-moodle-trace,
+  .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
+  .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
+  .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
+  .urgent-banner__due, .urgent-banner__meta, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
 ) {
   color: var(--t-soft) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .urgent-banner__badge {
-  background: rgba(235, 92, 102, 0.34) !important;
-  color: #FFE4E6 !important;
+
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .section-head__title, .ct-section-head span, .act-hero__top, .sch-meta
+) {
+  color: var(--t-on-bg-ink) !important;
+  text-shadow: var(--t-on-bg-shadow) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .next-class-card__icon {
-  background: rgba(255, 244, 244, 0.16) !important;
-  color: #FFF4C8 !important;
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.section-head__link, .ct-link-btn) {
+  color: var(--t-on-bg-ink) !important;
+  text-shadow: var(--t-on-bg-shadow) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .courses-search input,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ct-search input,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ai-input-bar input,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.grades-sem-select, .att-sem-select) {
+  color: var(--t-ink) !important;
+  background: transparent !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.grades-sem-select, .att-sem-select) {
+  background: var(--t-card) !important;
+  border: var(--t-border) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .courses-search svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ct-search svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-card__prof svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .mp-shortcut svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .mp-update-card__icon svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .act-hero__icon svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ct-gen-icon svg,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ct-cat-icon svg {
+  color: var(--t-accent-ink) !important;
+  stroke: currentColor !important;
+}
+
+/* ===== BADGES, PILLS & CHIPS ===== */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .course-card__pct, .ch-pill--sec, .ch-teacher-avatar, .ch-progress-pill,
+  .ct-unit-tag, .ct-gen-ver, .course-card__ver, .ct-mod-pill, .ct-user-circle,
+  .act-badge, .act-chip-muted, .act-upload-count,
+  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill,
+  .grade-card__code, .att-card__code, .task-row-card__course, .survey-card__tag, .upd-pill, .upd-release-card__tag,
+  .urgent-banner__badge, .cu-badge, .activity-chip, .task-card__course-pill
+) {
+  background: var(--t-accent-soft) !important;
+  border: 1px solid var(--t-accent-border) !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-hero__school, .act-hero__kicker, .cu-format) {
+  background: transparent !important;
+  border: none !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-card__badge, .act-hero__icon, .ct-gen-icon, .ct-cat-icon, .mp-update-card__icon, .upd-status-card__icon, .next-class-card__icon) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok, .schedule-card__day) {
+  background: var(--t-ok-bg) !important;
+  border: 1px solid var(--t-ok-border) !important;
+  color: var(--t-ok-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.act-date-box strong.is-amber, .att-risk-pill.is-warn, .upd-pill--warn, .grade-card__score.is-warn) {
+  background: var(--t-warn-bg) !important;
+  color: var(--t-warn-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.act-pill-remove, .att-risk-pill.is-danger, .cu-due, .urgent-banner__badge) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-card__bar,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ch-progress-bar,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .cfg-db-bar,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .upd-progress-bar {
+  background: var(--t-tile) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .course-card__bar-fill,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .ch-progress-bar__fill,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .cfg-db-bar__fill,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .upd-progress-bar span {
+  background: var(--t-accent) !important;
+}
+
+/* ===== BOTONES PRIMARIOS, SECUNDARIOS Y TABS (SIN AZUL DEFECTO DESENTONANDO) ===== */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
+  .urgent-banner__btn, .cu-btn, .ch-btn--primary, .act-btn--primary, .fp-btn--primary,
+  .mp-btn--primary, .mp-update-card__cta.is-hot, .cfg-upd-btn, .avp-btn-primary, .pf-submit, .upd-btn--primary, .upd-btn--emerald,
+  .survey-card__btn, .task-row-card__action:not(.task-row-card__action--ghost):not(.task-row-card__action--watch),
+  .notes-card button, .ai-input-bar button, .task-card__cta, .next-class-card__room, .schedule-card__room,
+  .course-tab.is-active, .sch-day.is-active, .tasks-chip.is-active, .ct-chip.is-active, .sv-mode.is-active, .avp-mode-btn.is-active,
+  .ai-msg--user
+) {
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+  border-radius: var(--t-radius-btn) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(
-  .next-class-card__room, .urgent-banner__btn, .task-card__course-pill, .task-card__cta,
-  .cfg-upd-btn, .task-sheet__btn, .urgent-sheet__submit, .notif-sheet__cta
+  .ch-btn--ghost, .act-btn--ghost, .fp-btn--ghost, .mp-btn--ghost, .mp-update-card__cta:not(.is-hot), .avp-btn-secondary, .avp-btn-test,
+  .cfg-moodle-btn:not(.cfg-moodle-btn--danger), .cfg-moodle-cookie-row button, .cfg-cookie-all-btn,
+  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .survey-bar button,
+  .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
+  .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
+  .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
 ) {
-  background: linear-gradient(155deg, rgba(242, 112, 120, 0.88) 0%, rgba(182, 42, 54, 0.92) 100%) !important;
-  color: #FFFFFF !important;
-  border: 1px solid rgba(255, 236, 236, 0.38) !important;
-  box-shadow: var(--t-lg-bevel) !important;
+  background: var(--t-ghost-bg) !important;
+  color: var(--t-ghost-ink) !important;
+  border: var(--t-ghost-border) !important;
+  border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.act-btn--danger, .act-btn--danger-outline, .cfg-moodle-btn--danger, .cfg-row--danger) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+  border: 1px solid var(--t-danger-border) !important;
 }
 
-/* Carrusel Liquid Glass */
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card {
-  background: var(--t-lg-fill) !important;
-  backdrop-filter: blur(22px) saturate(1.65) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-shadow), var(--t-lg-bevel) !important;
+/* ===== SELECTOR DE TEMA Y CARÁTULA TAREAS ===== */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .avp-swatch-btn {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .avp-swatch-btn.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .avp-swatch-btn span {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .avp-wp-chip {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .avp-wp-chip.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__media .task-card__title,
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__media .task-card__top-badges span {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__footer {
-  background: transparent !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: var(--t-card) !important;
 }
 
-/* Dock píldora Liquid Glass con FAB circular burbuja */
+/* ===== DOCK INFERIOR ADAPTADO ===== */
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav {
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: calc(10px + var(--safe-bottom)) !important;
-  width: calc(100% - 22px) !important;
-  max-width: 458px !important;
-  border-radius: 30px !important;
-  padding: 6px 8px !important;
-  min-height: 66px !important;
-  background: var(--t-lg-dock) !important;
-  backdrop-filter: blur(24px) saturate(1.7) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.7) !important;
-  border: 1px solid var(--t-rim) !important;
-  box-shadow: var(--t-lg-shadow), var(--t-lg-bevel) !important;
+  background: var(--t-dock) !important;
+  backdrop-filter: var(--t-blur-dock) !important;
+  -webkit-backdrop-filter: var(--t-blur-dock) !important;
+  border: var(--t-border-strong) !important;
+  box-shadow: var(--t-dock-shadow) !important;
+  border-radius: var(--t-radius-dock) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__item {
-  color: rgba(255, 232, 232, 0.78) !important;
+  color: var(--t-dock-item) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__item.is-active {
-  color: #FFFFFF !important;
+  background: var(--t-dock-active-bg) !important;
+  color: var(--t-dock-active-ink) !important;
+  border-radius: 14px !important;
+  padding: 4px 10px !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__fab {
-  width: 58px !important;
-  height: 58px !important;
-  margin-top: -24px !important;
-  border-radius: 9999px !important;
-  background: linear-gradient(155deg, rgba(245, 118, 126, 0.92) 0%, rgba(182, 42, 54, 0.94) 56%, rgba(112, 18, 28, 0.96) 100%) !important;
-  border: 1.5px solid rgba(250, 237, 183, 0.72) !important;
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 12px 28px rgba(200, 58, 64, 0.55) !important;
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .fab-menu-item {
+  background: var(--t-card-strong) !important;
+  border: var(--t-border-strong) !important;
+  color: var(--t-ink) !important;
+}
+
+
+/* Topbar de subpáginas Liquid Glass flotando directo sobre el wallpaper como en el HTML v4 original */
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar, .act-topbar) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  padding: 2px 2px 6px !important;
+  box-shadow: none !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__name, .act-topbar__name) {
+  color: var(--t-on-bg-ink) !important;
+  text-shadow: var(--t-on-bg-shadow) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn:not(.ct-icon-btn--live)) {
+  background: linear-gradient(158deg, rgba(255, 246, 247, 0.16) 0%, rgba(96, 24, 38, 0.13) 44%, rgba(22, 6, 12, 0.24) 100%) !important;
+  backdrop-filter: blur(4px) saturate(205%) contrast(1.05) brightness(1.07) !important;
+  -webkit-backdrop-filter: blur(4px) saturate(205%) contrast(1.05) brightness(1.07) !important;
+  border: 1px solid rgba(255, 240, 242, 0.26) !important;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.22), 0 8px 18px rgba(3, 1, 2, 0.36) !important;
 }

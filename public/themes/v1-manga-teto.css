@@ -1,224 +1,513 @@
-/* UAX Theme v1 — Manga Teto Editorial (Claro + Oscuro) */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
+/* UAX v1 — Manga Teto — UAX Theme Engine v2.0 (All-Pages Unified Pack) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
 
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) {
-  --t-bg: #FAF8F5;
-  --t-stage-dot: rgba(20, 20, 24, 0.055);
-  --t-card: #FFFFFF;
-  --t-tile: #F3EFEA;
+  --t-stage: #EFEAE4;
+  --t-screen-bg: #FAF8F5;
+  --t-screen-img: radial-gradient(rgba(20, 20, 24, 0.065) 1px, transparent 1px);
+  --t-screen-size: 18px 18px;
   --t-ink: #141418;
-  --t-soft: #636370;
-  --t-faint: #8C8C99;
-  --t-border: #141418;
-  --t-border-w: 2px;
+  --t-soft: #555562;
+  --t-faint: #767685;
+  --t-on-bg-ink: #141418;
+  --t-on-bg-soft: #555562;
+  --t-on-bg-shadow: none;
+  --t-card: #FFFFFF;
+  --t-card-strong: #FFFFFF;
+  --t-tile: #F3EFEA;
+  --t-tile-hover: #EAE3DA;
+  --t-dock: rgba(255, 255, 255, 0.96);
+  --t-dock-item: #555562;
+  --t-dock-active-bg: #FDE8E8;
+  --t-dock-active-ink: #C8282B;
+  --t-topbar-bg: #FFFFFF;
+  --t-border: 1.5px solid #141418;
+  --t-border-strong: 2px solid #141418;
   --t-shadow: 3px 3px 0px #141418;
-  --t-shadow-sm: 2px 2px 0px #141418;
+  --t-dock-shadow: 4px 4px 0px #141418;
   --t-accent: #E04C4E;
-  --t-accent-ink: #FFFFFF;
-  --t-cream: #FAEDB7;
-  --t-cream-ink: #141418;
-  --t-coral: #F4777F;
-  --t-blush: #FBD2CC;
-  --t-dock-bg: #FFFFFF;
-  --t-fab-bg: #E04C4E;
-  --t-fab-border: #141418;
-  --t-scrim-top: rgba(20, 20, 24, 0.08);
-  --t-scrim-mid: rgba(20, 20, 24, 0.45);
-  --t-scrim-end: #141418;
+  --t-accent-ink: #C8282B;
+  --t-accent-soft: #FAEDB7;
+  --t-accent-border: #141418;
+  --t-hi-ink: #141418;
+  --t-hi-soft: #FAEDB7;
+  --t-btn-bg: #E04C4E;
+  --t-btn-ink: #FFFFFF;
+  --t-btn-border: 1.5px solid #141418;
+  --t-btn-shadow: 2px 2px 0px #141418;
+  --t-ghost-bg: #F3EFEA;
+  --t-ghost-ink: #141418;
+  --t-ghost-border: 1.5px solid #141418;
+  --t-ok-ink: #065F46;
+  --t-ok-bg: #D1FAE5;
+  --t-ok-border: #141418;
+  --t-warn-ink: #92400E;
+  --t-warn-bg: #FEF3C7;
+  --t-warn-border: #141418;
+  --t-danger-ink: #991B1B;
+  --t-danger-bg: #FEE2E2;
+  --t-danger-border: #141418;
+  --t-info-ink: #1E40AF;
+  --t-info-bg: #DBEAFE;
+  --t-info-border: #141418;
+  --t-blur: none;
+  --t-blur-strong: none;
+  --t-blur-dock: none;
+  --t-veil: transparent;
+  --t-wp-filter: none;
+  --t-radius-card: 20px;
+  --t-radius-tile: 14px;
+  --t-radius-btn: 12px;
+  --t-radius-dock: 24px;
+  --t-pattern-op: 0.03;
+  --t-font-body: 'Inter', system-ui, sans-serif;
+  --t-font-display: 'Inter', system-ui, sans-serif;
 }
 
 :is(html[data-uax-theme="v1-manga-teto"][data-uax-mode="dark"], .uax-preview-stage[data-uax-theme="v1-manga-teto"][data-uax-mode="dark"]) {
-  --t-bg: #0D0D12;
-  --t-stage-dot: rgba(255, 255, 255, 0.045);
-  --t-card: #16161F;
-  --t-tile: #1F1F2B;
+  --t-stage: #09090D;
+  --t-screen-bg: #0D0D12;
+  --t-screen-img: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  --t-screen-size: 18px 18px;
   --t-ink: #FAF8F5;
-  --t-soft: #9A9AAB;
-  --t-faint: #6D6D7D;
-  --t-border: rgba(255, 255, 255, 0.14);
-  --t-border-w: 1.5px;
+  --t-soft: #A6A6B8;
+  --t-faint: #7E7E90;
+  --t-on-bg-ink: #FAF8F5;
+  --t-on-bg-soft: #A6A6B8;
+  --t-on-bg-shadow: none;
+  --t-card: #16161F;
+  --t-card-strong: #1B1B26;
+  --t-tile: #20202D;
+  --t-tile-hover: #282838;
+  --t-dock: rgba(22, 22, 31, 0.96);
+  --t-dock-item: #9A9AAB;
+  --t-dock-active-bg: rgba(224, 76, 78, 0.20);
+  --t-dock-active-ink: #FCA5A5;
+  --t-topbar-bg: #16161F;
+  --t-border: 1px solid rgba(255, 255, 255, 0.11);
+  --t-border-strong: 1.5px solid rgba(224, 76, 78, 0.45);
   --t-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
-  --t-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --t-dock-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   --t-accent: #E04C4E;
-  --t-accent-ink: #FFFFFF;
-  --t-cream: rgba(250, 237, 183, 0.18);
-  --t-cream-ink: #FAEDB7;
-  --t-blush: rgba(244, 119, 127, 0.18);
-  --t-dock-bg: rgba(22, 22, 31, 0.96);
-  --t-fab-bg: #E04C4E;
-  --t-fab-border: rgba(255, 255, 255, 0.24);
-  --t-scrim-top: rgba(13, 13, 18, 0.14);
-  --t-scrim-mid: rgba(13, 13, 18, 0.58);
-  --t-scrim-end: #16161F;
+  --t-accent-ink: #FCA5A5;
+  --t-accent-soft: rgba(224, 76, 78, 0.18);
+  --t-accent-border: rgba(244, 119, 127, 0.36);
+  --t-hi-ink: #FAEDB7;
+  --t-hi-soft: rgba(250, 237, 183, 0.14);
+  --t-btn-bg: #E04C4E;
+  --t-btn-ink: #FFFFFF;
+  --t-btn-border: 1px solid rgba(255, 255, 255, 0.16);
+  --t-btn-shadow: 0 4px 14px rgba(224, 76, 78, 0.34);
+  --t-ghost-bg: #222230;
+  --t-ghost-ink: #FAF8F5;
+  --t-ghost-border: 1px solid rgba(255, 255, 255, 0.12);
+  --t-ok-ink: #6EE7B7;
+  --t-ok-bg: rgba(16, 185, 129, 0.18);
+  --t-ok-border: rgba(110, 231, 183, 0.35);
+  --t-warn-ink: #FDE68A;
+  --t-warn-bg: rgba(245, 158, 11, 0.18);
+  --t-warn-border: rgba(253, 230, 138, 0.35);
+  --t-danger-ink: #FCA5A5;
+  --t-danger-bg: rgba(224, 76, 78, 0.22);
+  --t-danger-border: rgba(252, 165, 165, 0.38);
+  --t-info-ink: #FAEDB7;
+  --t-info-bg: rgba(250, 237, 183, 0.14);
+  --t-info-border: rgba(250, 237, 183, 0.32);
+  --t-blur: none;
+  --t-blur-strong: none;
+  --t-blur-dock: none;
+  --t-veil: transparent;
+  --t-wp-filter: none;
+  --t-radius-card: 20px;
+  --t-radius-tile: 14px;
+  --t-radius-btn: 12px;
+  --t-radius-dock: 24px;
+  --t-pattern-op: 0.08;
 }
 
 html[data-uax-theme="v1-manga-teto"] body,
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-shell {
-  background-color: var(--t-bg) !important;
-  background-image: radial-gradient(var(--t-stage-dot) 1px, transparent 1px) !important;
-  background-size: 16px 16px !important;
+.uax-preview-stage[data-uax-theme="v1-manga-teto"] {
+  background-color: var(--t-screen-bg) !important;
+  background-image: var(--t-screen-img) !important;
+  background-size: var(--t-screen-size) !important;
+  color: var(--t-ink) !important;
+  font-family: var(--t-font-body) !important;
+}
+html[data-uax-theme="v1-manga-teto"] {
+  background-color: var(--t-stage) !important;
   color: var(--t-ink) !important;
 }
 
-/* Header siempre estático (se mueve con todo el scroll) */
+html[data-uax-theme="v1-manga-teto"] #uax-theme-wallpaper,
+.uax-preview-stage[data-uax-theme="v1-manga-teto"] .uax-preview-wallpaper {
+  display: none !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-shell {
+  background: transparent !important;
+  color: var(--t-ink) !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== HEADERS & TOPBARS (Siempre estáticos, jamás fixed sobre status bar) ===== */
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header {
   position: relative !important;
+  padding: 10px 13px !important;
+  border-radius: var(--t-radius-card) !important;
+  background: var(--t-card) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.course-topbar, .act-topbar, .module-head) {
+  position: relative !important;
+  top: auto !important;
+  background: var(--t-topbar-bg) !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border-radius: var(--t-radius-card) !important;
   padding: 10px 12px !important;
-  border-radius: 18px !important;
-  background: var(--t-card) !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow) !important;
+  margin-bottom: 12px !important;
+  border: var(--t-border) !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__sub {
-  color: var(--t-accent) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
-  text-transform: uppercase !important;
-  font-size: 0.68rem !important;
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .module-head {
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__name {
-  font-family: 'Space Grotesk', var(--font-sans) !important;
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__sub,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .course-topbar__eyebrow,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .act-topbar__eyebrow {
+  color: var(--t-accent-ink) !important;
+  font-weight: 800 !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__name,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .course-topbar__name,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .act-topbar__name {
+  font-family: var(--t-font-display) !important;
   color: var(--t-ink) !important;
+  text-shadow: none !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__avatar-wrap {
-  background: var(--t-accent) !important;
-  border: 1.5px solid var(--t-border) !important;
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .module-head__title {
+  font-family: var(--t-font-display) !important;
+  color: var(--t-ink) !important;
+  
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__icon-btn--live {
-  background: var(--t-accent) !important;
-  color: #FFFFFF !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow-sm) !important;
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .module-head__sub {
+  color: var(--t-soft) !important;
+  
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__icon-btn--bell {
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .app-header__avatar-wrap,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .mp-avatar-ring {
+  background: var(--t-btn-bg) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.app-header__icon-btn--bell, .course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn, .module-head__back) {
   background: var(--t-tile) !important;
+  border: var(--t-border) !important;
   color: var(--t-ink) !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow-sm) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.app-header__icon-btn--live, .ct-icon-btn--live) {
+  background: var(--t-btn-bg) !important;
+  border: var(--t-btn-border) !important;
+  color: var(--t-btn-ink) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.app-header__icon-btn svg, .course-topbar__back svg, .act-topbar__back svg, .act-refresh-btn svg, .ct-icon-btn svg, .module-head__back svg) {
+  color: inherit !important;
+  stroke: currentColor !important;
 }
 
-/* Superficies generales de tarjetas */
+/* ===== SUPERFICIES MAESTRAS DE TARJETA (TODAS LAS PÁGINAS) ===== */
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
-  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
-  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .radar-card, .task-item, .curso-hero,
-  .curso-tab-panel, .unit-card, .act-hero, .uax-sheet
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
 ) {
   background: var(--t-card) !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: var(--t-blur) !important;
+  -webkit-backdrop-filter: var(--t-blur) !important;
+  border: var(--t-border) !important;
   box-shadow: var(--t-shadow) !important;
   color: var(--t-ink) !important;
-  border-radius: 18px !important;
+  border-radius: var(--t-radius-card) !important;
 }
-
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .next-class-card__icon {
-  background: var(--t-cream) !important;
-  color: var(--t-cream-ink) !important;
-  border: 1.5px solid var(--t-border) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .next-class-card__room {
-  background: var(--t-accent) !important;
-  color: #FFFFFF !important;
-  border: 1.5px solid var(--t-border) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .urgent-banner {
-  border-left: 6px solid var(--t-accent) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .urgent-banner__badge {
-  background: var(--t-blush) !important;
-  color: var(--t-accent) !important;
-  border: 1px solid var(--t-accent) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .urgent-banner__btn {
-  background: var(--t-accent) !important;
-  color: #FFFFFF !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow-sm) !important;
-}
-
-/* Textos y secciones */
+/* Reaplicar background completo con !important (porque background-image:none arriba resetearía degradados en var(--t-card)) */
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
-  .section-head__title, .next-class-card__course, .urgent-banner__title, .activity-card__title,
-  .module-head__title, .mp-hero-name, .cfg-moodle-card strong
+  .next-class-card, .urgent-banner, .activity-card, .update-banner, .task-card,
+  .courses-search, .course-card, .course-card--blue, .course-card--purple, .course-card--emerald, .course-card--charcoal,
+  .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
+  .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
+  .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
+  .schedule-card,
+  .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
+  .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
+  .upd-status-card, .upd-release-card, .upd-settings-card
 ) {
-  font-family: 'Space Grotesk', var(--font-sans) !important;
+  background: var(--t-card) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.uax-sheet, .avp-preview-sheet, .urgent-sheet, .notif-sheet) {
+  background: var(--t-card-strong) !important;
+  backdrop-filter: var(--t-blur-strong) !important;
+  -webkit-backdrop-filter: var(--t-blur-strong) !important;
+  border: var(--t-border-strong) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-card) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.course-card__pattern, .course-hero__pattern, .activity-card__watermark) {
+  opacity: var(--t-pattern-op) !important;
+}
+
+/* ===== SUB-BLOQUES INTERIORES / TILES ANIDADOS ===== */
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
+  .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
+  .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
+  .cfg-tile, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
+  .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
+) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+  border-radius: var(--t-radius-tile) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .act-dropzone {
+  border-style: dashed !important;
+}
+
+/* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .course-card__name, .course-hero__title, .ch-teacher-info strong, .cu-text h2, .ct-section-head h2, .ct-gen-mid strong, .ct-unit-head-text h3,
+  .ct-act-left strong, .ct-cat-info strong, .ct-cat-item__top strong, .ct-user-grade-info strong, .ct-user-avg-box strong,
+  .ct-grade-item__left h3, .ct-part-mid strong, .ct-comp-item,
+  .act-hero__title, .act-card h3, .act-card__eyebrow, .act-date-box strong, .act-status-strip strong,
+  .act-ref-file__meta strong, .act-grade-head h3, .act-grade-box strong, .act-grader-info strong,
+  .act-table-head h3, .act-divide-row strong, .act-file-row__info strong, .act-upload-head h3,
+  .act-dropzone strong, .act-dl-prompt h4, .act-dl-prompt__name, .act-dl-status-bar strong,
+  .schedule-card__info strong,
+  .mp-fullname, .mp-update-card__info strong, .mp-stat-card strong, .mp-shortcut strong,
+  .cfg-update-card__title-row strong, .cfg-moodle-card__head strong, .cfg-tile strong, .cfg-row strong, .cfg-db-metric strong,
+  .avp-head h3, .avp-toggle-row strong, .avp-label, .profile-modern__title, .pf-label,
+  .grades-summary strong, .grade-card h2, .grade-ap-cell__prom, .att-card__head h2,
+  .task-row-card h2, .survey-card h2, .sv-teacher strong, .sv-q-card p, .ai-msg--bot,
+  .upd-status-card__meta strong, .upd-release-card__head h2, .upd-toggle-row strong,
+  .task-sheet__title, .urgent-banner__title, .next-class-card__course, .activity-card__title, .task-card__footer strong, .cs-sec__title
+) {
   color: var(--t-ink) !important;
 }
+
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
-  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .module-head__sub, .activity-chip
+  .course-card__prof, .course-card__hours, .courses-search, .courses-search input::placeholder,
+  .ch-teacher-info span, .ch-progress-head, .cu-text p, .ct-gen-mid span, .ct-act-left span, .ct-cat-info span, .ct-cat-item small,
+  .ct-cat-item__foot, .ct-user-grade-info span, .ct-user-avg-box span, .ct-grade-score small, .ct-grade-item__foot, .ct-part-mail, .ct-unit-chev,
+  .act-loading, .act-chip-muted, .act-date-box span, .act-status-strip span, .act-sublabel, .act-instructions,
+  .act-ref-file__meta span, .act-grade-box span, .act-grader-info span, .act-grader-info small, .act-table-head span,
+  .act-divide-row span, .act-file-row__info small, .act-upload-head p, .act-dropzone span, .act-edit-hint,
+  .act-dl-prompt__sub, .act-dl-status-bar small, .act-viewer-bar,
+  .sch-meta, .schedule-card, .schedule-card__info span,
+  .mp-email, .mp-update-card__info p, .mp-stat-card span, .mp-shortcut span,
+  .cfg-update-card__info p, .cfg-moodle-card__head p, .cfg-tile span, .cfg-row span, .cfg-db-metric span, .cfg-moodle-meta, .cfg-moodle-trace,
+  .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
+  .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
+  .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
+  .urgent-banner__due, .urgent-banner__meta, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
 ) {
   color: var(--t-soft) !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .section-head__link {
-  color: var(--t-accent) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .panel-sync-btn,
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .module-head__back {
-  background: var(--t-tile) !important;
+
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .section-head__title, .ct-section-head span, .act-hero__top, .sch-meta
+) {
   color: var(--t-ink) !important;
-  border: 1.5px solid var(--t-border) !important;
+  
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.section-head__link, .ct-link-btn) {
+  color: var(--t-accent-ink) !important;
+  
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .courses-search input,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ct-search input,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ai-input-bar input,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.grades-sem-select, .att-sem-select) {
+  color: var(--t-ink) !important;
+  background: transparent !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.grades-sem-select, .att-sem-select) {
+  background: var(--t-card) !important;
+  border: var(--t-border) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .courses-search svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ct-search svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .course-card__prof svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .mp-shortcut svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .mp-update-card__icon svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .act-hero__icon svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ct-gen-icon svg,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ct-cat-icon svg {
+  color: var(--t-accent-ink) !important;
+  stroke: currentColor !important;
 }
 
-/* Carrusel de tareas */
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card {
-  background: var(--t-card) !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow) !important;
+/* ===== BADGES, PILLS & CHIPS ===== */
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .course-card__pct, .ch-pill--sec, .ch-teacher-avatar, .ch-progress-pill,
+  .ct-unit-tag, .ct-gen-ver, .course-card__ver, .ct-mod-pill, .ct-user-circle,
+  .act-badge, .act-chip-muted, .act-upload-count,
+  .schedule-card__time, .mp-code-pill, .cfg-version-pill, .cfg-moodle-pill, .avp-pill,
+  .grade-card__code, .att-card__code, .task-row-card__course, .survey-card__tag, .upd-pill, .upd-release-card__tag,
+  .urgent-banner__badge, .cu-badge, .activity-chip, .task-card__course-pill
+) {
+  background: var(--t-accent-soft) !important;
+  border: 1px solid var(--t-accent-border) !important;
+  color: var(--t-accent-ink) !important;
 }
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__scrim {
-  background: linear-gradient(180deg, var(--t-scrim-top) 0%, var(--t-scrim-mid) 56%, var(--t-scrim-end) 100%) !important;
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.course-hero__school, .act-hero__kicker, .cu-format) {
+  background: transparent !important;
+  border: none !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.course-card__badge, .act-hero__icon, .ct-gen-icon, .ct-cat-icon, .mp-update-card__icon, .upd-status-card__icon, .next-class-card__icon) {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.ch-pill--live, .mp-conn-pill.is-ok, .cfg-moodle-pill.is-ok, .act-pill-saved, .act-pill-dl-ok, .upd-pill--ok, .ct-cat-status.is-ok, .schedule-card__day) {
+  background: var(--t-ok-bg) !important;
+  border: 1px solid var(--t-ok-border) !important;
+  color: var(--t-ok-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.act-date-box strong.is-amber, .att-risk-pill.is-warn, .upd-pill--warn, .grade-card__score.is-warn) {
+  background: var(--t-warn-bg) !important;
+  color: var(--t-warn-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.act-pill-remove, .att-risk-pill.is-danger, .cu-due, .urgent-banner__badge) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .course-card__bar,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ch-progress-bar,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .cfg-db-bar,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .upd-progress-bar {
+  background: var(--t-tile) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .course-card__bar-fill,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .ch-progress-bar__fill,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .cfg-db-bar__fill,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .upd-progress-bar span {
+  background: var(--t-accent) !important;
+}
+
+/* ===== BOTONES PRIMARIOS, SECUNDARIOS Y TABS (SIN AZUL DEFECTO DESENTONANDO) ===== */
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .urgent-banner__btn, .cu-btn, .ch-btn--primary, .act-btn--primary, .fp-btn--primary,
+  .mp-btn--primary, .mp-update-card__cta.is-hot, .cfg-upd-btn, .avp-btn-primary, .pf-submit, .upd-btn--primary, .upd-btn--emerald,
+  .survey-card__btn, .task-row-card__action:not(.task-row-card__action--ghost):not(.task-row-card__action--watch),
+  .notes-card button, .ai-input-bar button, .task-card__cta, .next-class-card__room, .schedule-card__room,
+  .course-tab.is-active, .sch-day.is-active, .tasks-chip.is-active, .ct-chip.is-active, .sv-mode.is-active, .avp-mode-btn.is-active,
+  .ai-msg--user
+) {
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+  border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
+  .ch-btn--ghost, .act-btn--ghost, .fp-btn--ghost, .mp-btn--ghost, .mp-update-card__cta:not(.is-hot), .avp-btn-secondary, .avp-btn-test,
+  .cfg-moodle-btn:not(.cfg-moodle-btn--danger), .cfg-moodle-cookie-row button, .cfg-cookie-all-btn,
+  .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .survey-bar button,
+  .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
+  .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
+  .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
+) {
+  background: var(--t-ghost-bg) !important;
+  color: var(--t-ghost-ink) !important;
+  border: var(--t-ghost-border) !important;
+  border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(.act-btn--danger, .act-btn--danger-outline, .cfg-moodle-btn--danger, .cfg-row--danger) {
+  background: var(--t-danger-bg) !important;
+  color: var(--t-danger-ink) !important;
+  border: 1px solid var(--t-danger-border) !important;
+}
+
+/* ===== SELECTOR DE TEMA Y CARÁTULA TAREAS ===== */
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .avp-swatch-btn {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .avp-swatch-btn.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .avp-swatch-btn span {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .avp-wp-chip {
+  background: var(--t-tile) !important;
+  border: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .avp-wp-chip.is-selected {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__media .task-card__title,
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__media .task-card__top-badges span {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__footer {
   background: var(--t-card) !important;
-  border-top: var(--t-border-w) solid var(--t-border) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__date,
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__date strong {
-  color: var(--t-ink) !important;
-}
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__course-pill,
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .task-card__cta {
-  background: var(--t-accent) !important;
-  color: #FFFFFF !important;
-  border: 1.5px solid var(--t-border) !important;
 }
 
-/* Botones de formularios y configuración */
-:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) :is(
-  .cfg-upd-btn, .task-sheet__btn, .urgent-sheet__submit, .notif-sheet__cta
-) {
-  background: var(--t-accent) !important;
-  color: #FFFFFF !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow-sm) !important;
-}
-
-/* Barra inferior estilo Manga Dock flotante */
+/* ===== DOCK INFERIOR ADAPTADO ===== */
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .bottom-nav {
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: calc(10px + var(--safe-bottom)) !important;
-  width: calc(100% - 22px) !important;
-  max-width: 458px !important;
-  border-radius: 26px !important;
-  padding: 6px 8px !important;
-  min-height: 64px !important;
-  background: var(--t-dock-bg) !important;
-  border: var(--t-border-w) solid var(--t-border) !important;
-  box-shadow: var(--t-shadow) !important;
+  background: var(--t-dock) !important;
+  backdrop-filter: var(--t-blur-dock) !important;
+  -webkit-backdrop-filter: var(--t-blur-dock) !important;
+  border: var(--t-border-strong) !important;
+  box-shadow: var(--t-dock-shadow) !important;
+  border-radius: var(--t-radius-dock) !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .bottom-nav__item {
-  color: var(--t-soft) !important;
+  color: var(--t-dock-item) !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .bottom-nav__item.is-active {
-  color: var(--t-accent) !important;
-  font-weight: 700 !important;
+  background: var(--t-dock-active-bg) !important;
+  color: var(--t-dock-active-ink) !important;
+  border-radius: 14px !important;
+  padding: 4px 10px !important;
 }
 :is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .bottom-nav__fab {
-  width: 58px !important;
-  height: 58px !important;
-  margin-top: -26px !important;
-  border-radius: 9999px !important;
-  background: var(--t-fab-bg) !important;
-  border: var(--t-border-w) solid var(--t-fab-border) !important;
-  box-shadow: var(--t-shadow-sm) !important;
+  background: var(--t-btn-bg) !important;
+  color: var(--t-btn-ink) !important;
+  border: var(--t-btn-border) !important;
+  box-shadow: var(--t-btn-shadow) !important;
+}
+:is(html[data-uax-theme="v1-manga-teto"], .uax-preview-stage[data-uax-theme="v1-manga-teto"]) .fab-menu-item {
+  background: var(--t-card-strong) !important;
+  border: var(--t-border-strong) !important;
+  color: var(--t-ink) !important;
 }

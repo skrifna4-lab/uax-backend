@@ -816,7 +816,11 @@ describe('Temas CSS Descargables y Preferencias Sin Voz / Solo Texto', () => {
     expect(cssRes.status).toBe(200);
     expect(cssRes.headers.get('content-type') || '').toContain('text/css');
     const cssText = await cssRes.text();
-    expect(cssText).toContain('--t-lg-fill');
+    expect(cssText).toContain('--t-card');
+    expect(cssText).toContain('blur(4px)');
+    expect(cssText).toContain('.course-hero');
+    expect(cssText).toContain('.act-hero');
+    expect(cssText).toContain('.mp-stat-card');
   });
 
   test('PATCH /api/v1/auth/preferencias acepta voice_model_id=none, voice_notifications_enabled=false y theme_id', async () => {
