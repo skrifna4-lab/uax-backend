@@ -858,3 +858,16 @@ describe('Temas CSS Descargables y Preferencias Sin Voz / Solo Texto', () => {
     expect(prefJson.user.theme_mode).toBe('light');
   });
 });
+
+describe('API Liberada de Fondos Pinterest (/api/v1/wallpapers/*)', () => {
+  test('rechaza búsqueda vacía y bloquea URLs fuera de pinimg.com en /proxy', async () => {
+    const emptySearch = await app.request('/api/v1/wallpapers/search?q=');
+    expect(emptySearch.status).toBe(400);
+
+    const badProxy = await app.request('/api/v1/wallpapers/proxy?url=https://example.com/evil.jpg');
+    expect(badProxy.status).toBe(400);
+
+    const httpProxy = await app.request('/api/v1/wallpapers/proxy?url=http://i.pinimg.com/736x/a.jpg');
+    expect(httpProxy.status).toBe(400);
+  });
+});

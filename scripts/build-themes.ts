@@ -284,7 +284,7 @@ ${s('.app-header__avatar-wrap')},
 ${s('.mp-avatar-ring')} {
   background: var(--t-btn-bg) !important;
 }
-${s(':is(.app-header__icon-btn--bell, .course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn, .module-head__back)')} {
+${s(':is(.app-header__icon-btn--bell, .app-header__icon-btn--cfg, .course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn, .module-head__back)')} {
   background: var(--t-tile) !important;
   border: var(--t-border) !important;
   color: var(--t-ink) !important;
@@ -310,7 +310,7 @@ ${s(`:is(
   .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
   .schedule-card,
   .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
-  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
   .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
   .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
   .upd-status-card, .upd-release-card, .upd-settings-card
@@ -335,14 +335,14 @@ ${s(`:is(
   .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt,
   .schedule-card,
   .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
-  .cfg-update-card, .cfg-moodle-card, .cfg-row, .avp-card, .profile-modern,
+  .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
   .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
   .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
   .upd-status-card, .upd-release-card, .upd-settings-card
 )`)} {
   background: var(--t-card) !important;
 }
-${s(':is(.uax-sheet, .avp-preview-sheet, .urgent-sheet, .notif-sheet)')} {
+${s(':is(.uax-sheet, .cfg-sheet, .upd-modal-card, .wp-crop-modal, .avp-preview-sheet, .urgent-sheet, .notif-sheet)')} {
   background: var(--t-card-strong) !important;
   backdrop-filter: var(--t-blur-strong) !important;
   -webkit-backdrop-filter: var(--t-blur-strong) !important;
@@ -360,7 +360,8 @@ ${s(`:is(
   .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
   .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
   .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
-  .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace, .cfg-cat-row__icon,
+  .upd-modal-compare, .avp-slider-box, .avp-pin-row,
   .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
   .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
 )`)} {
@@ -375,8 +376,48 @@ ${s('.act-dropzone')} {
 ${s('.cfg-moodle-trace summary')} {
   color: var(--t-accent-ink) !important;
 }
-${s('input[type="checkbox"], input[type="radio"]')} {
+${s('input[type="checkbox"], input[type="radio"], input[type="range"]')} {
   accent-color: var(--t-accent) !important;
+}
+${s('.avp-mini-link, .upd-modal-arrow, .upd-modal-new-ver')} {
+  color: var(--t-accent-ink) !important;
+}
+${s('.upd-modal-icon')} {
+  background: var(--t-accent-soft) !important;
+  border-color: var(--t-accent-border) !important;
+  color: var(--t-accent-ink) !important;
+}
+${s('.upd-modal-bar span')} {
+  background: var(--t-accent) !important;
+}
+${s('.task-card__due-badge')} {
+  white-space: nowrap !important;
+  padding: 5px 11px !important;
+  line-height: 1.15 !important;
+  flex-shrink: 0 !important;
+}
+${s('.task-card__type')} {
+  padding: 5px 10px !important;
+  line-height: 1.2 !important;
+}
+${s('.urgent-banner__btn')} {
+  white-space: nowrap !important;
+  padding: 9px 14px !important;
+  flex-shrink: 0 !important;
+}
+${s(':is(.cfg-moodle-btn, .cfg-upd-btn)')} {
+  padding: 10px 14px !important;
+  line-height: 1.25 !important;
+}
+${s('.cfg-cat-group-label')} {
+  color: ${spec.supportsWallpaper ? 'var(--t-on-bg-soft)' : 'var(--t-faint)'} !important;
+  ${spec.supportsWallpaper ? 'text-shadow: var(--t-on-bg-shadow) !important;' : ''}
+}
+${s('.cfg-cat-row')} {
+  border-bottom: var(--t-border) !important;
+}
+${s('.cfg-cat-row:last-child')} {
+  border-bottom: none !important;
 }
 
 /* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
@@ -391,6 +432,7 @@ ${s(`:is(
   .schedule-card__info strong,
   .mp-fullname, .mp-update-card__info strong, .mp-stat-card strong, .mp-shortcut strong,
   .cfg-update-card__title-row strong, .cfg-moodle-card__head strong, .cfg-tile strong, .cfg-row strong, .cfg-db-metric strong,
+  .cfg-cat-row strong, .cfg-quick-tile span, .cfg-account-name, .cfg-sheet-title, .upd-modal-title, .upd-modal-ver strong, .wp-crop-title,
   .avp-head h3, .avp-toggle-row strong, .avp-label, .profile-modern__title, .pf-label,
   .grades-summary strong, .grade-card h2, .grade-ap-cell__prom, .att-card__head h2,
   .task-row-card h2, .survey-card h2, .sv-teacher strong, .sv-q-card p, .ai-msg--bot,
@@ -411,6 +453,7 @@ ${s(`:is(
   .sch-meta, .schedule-card, .schedule-card__info span,
   .mp-email, .mp-update-card__info p, .mp-stat-card span, .mp-shortcut span,
   .cfg-update-card__info p, .cfg-moodle-card__head p, .cfg-tile span, .cfg-row span, .cfg-db-metric span, .cfg-moodle-meta, .cfg-moodle-trace,
+  .cfg-cat-row p, .cfg-account-kicker, .upd-modal-sub, .upd-modal-ver span, .upd-modal-stats, .avp-slider-lbl, .wp-crop-hint,
   .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
   .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
   .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
@@ -511,6 +554,7 @@ ${s('.upd-progress-bar span')} {
 ${s(`:is(
   .urgent-banner__btn, .cu-btn, .ch-btn--primary, .act-btn--primary, .fp-btn--primary,
   .mp-btn--primary, .mp-update-card__cta.is-hot, .cfg-upd-btn, .avp-btn-primary, .pf-submit, .upd-btn--primary, .upd-btn--emerald,
+  .upd-modal-primary, .wp-crop-apply, .avp-pin-search-btn,
   .survey-card__btn, .task-row-card__action:not(.task-row-card__action--ghost):not(.task-row-card__action--watch),
   .notes-card button, .ai-input-bar button, .task-card__cta, .next-class-card__room, .schedule-card__room,
   .course-tab.is-active, .sch-day.is-active, .tasks-chip.is-active, .ct-chip.is-active, .sv-mode.is-active, .avp-mode-btn.is-active,
@@ -528,7 +572,8 @@ ${s(`:is(
   .panel-sync-btn, .grades-refresh, .tasks-refresh, .sch-refresh, .att-toolbar button, .survey-bar button,
   .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
   .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
-  .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button
+  .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button,
+  .upd-modal-later, .upd-modal-cancel, .wp-crop-cancel, .cfg-account-edit, .cfg-sheet-close
 )`)} {
   background: var(--t-ghost-bg) !important;
   color: var(--t-ghost-ink) !important;
@@ -572,15 +617,21 @@ ${s('.task-card__footer')} {
   background: var(--t-card) !important;
 }
 
-/* ===== DOCK INFERIOR ADAPTADO ===== */
+/* ===== DOCK INFERIOR ADAPTADO CON MUESCA SVG ===== */
 ${s('.bottom-nav')} {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+${s('.bottom-nav__surface')} {
   background: var(--t-dock) !important;
   backdrop-filter: var(--t-blur-dock) !important;
   -webkit-backdrop-filter: var(--t-blur-dock) !important;
-  border: var(--t-border-strong) !important;
-  border-bottom: none !important;
-  box-shadow: var(--t-dock-shadow) !important;
-  border-radius: 16px 16px 0 0 !important;
+}
+${s('.bottom-nav__rim path')} {
+  stroke: var(--t-accent-border) !important;
 }
 ${s('.bottom-nav__item')} {
   color: var(--t-dock-item) !important;
@@ -875,11 +926,11 @@ const THEMES: ThemeSpec[] = [
         onBgInk: '#FFFDFC',
         onBgSoft: 'rgba(255, 245, 248, 0.92)',
         onBgShadow: '0 2px 12px rgba(6, 4, 10, 0.85), 0 1px 3px rgba(0, 0, 0, 0.70)',
-        card: 'linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), 0.22) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), 0.28) 100%)',
+        card: 'linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), calc(0.22 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), calc(0.28 * var(--uax-glass-alpha-scale, 1))) 100%)',
         cardStrong: 'linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 124, 42, 56), 0.44) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), 0.60) 100%)',
         tile: 'rgba(255, 244, 246, 0.12)',
         tileHover: 'rgba(var(--uax-dyn-accent-rgb, 230, 100, 106), 0.20)',
-        dock: 'linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 96, 32, 44), 0.40) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 32, 12, 19), 0.56) 100%)',
+        dock: 'linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 96, 32, 44), calc(0.42 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 32, 12, 19), calc(0.58 * var(--uax-glass-alpha-scale, 1))) 100%)',
         dockItem: 'rgba(255, 248, 250, 0.86)',
         dockActiveBg: 'rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), 0.28)',
         dockActiveInk: '#FFFFFF',
@@ -913,10 +964,10 @@ const THEMES: ThemeSpec[] = [
         infoInk: '#BAE6FD',
         infoBg: 'rgba(56, 189, 248, 0.24)',
         infoBorder: 'rgba(186, 230, 253, 0.34)',
-        backdropBlur: 'blur(8px) saturate(140%)',
-        backdropStrongBlur: 'blur(12px) saturate(150%)',
-        backdropDockBlur: 'blur(10px) saturate(145%)',
-        wallpaperVeil: 'linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 28, 10, 16), 0.28) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 20, 8, 12), 0.20) 48%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 8, 14), 0.40) 100%)',
+        backdropBlur: 'blur(var(--uax-glass-blur-px, 8px)) saturate(140%)',
+        backdropStrongBlur: 'blur(calc(var(--uax-glass-blur-px, 8px) + 4px)) saturate(150%)',
+        backdropDockBlur: 'blur(calc(var(--uax-glass-blur-px, 8px) + 2px)) saturate(145%)',
+        wallpaperVeil: 'linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 28, 10, 16), calc(0.28 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 20, 8, 12), calc(0.20 * var(--uax-glass-alpha-scale, 1))) 48%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 8, 14), calc(0.40 * var(--uax-glass-alpha-scale, 1))) 100%)',
         wallpaperFilter: 'brightness(0.76) contrast(1.06)',
         radiusCard: '24px',
         radiusTile: '16px',
@@ -1003,11 +1054,11 @@ const THEMES: ThemeSpec[] = [
         onBgInk: '#FFFFFF',
         onBgSoft: 'rgba(255, 246, 248, 0.92)',
         onBgShadow: '0 2px 16px rgba(4, 2, 6, 0.92), 0 1px 4px rgba(0, 0, 0, 0.80)',
-        card: `radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 66%), radial-gradient(85% 32% at 50% 114%, rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), 0.14) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 252, 254, 0.15) 0%, rgba(var(--uax-dyn-ambient-rgb, 96, 24, 38), 0.14) 44%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 6, 12), 0.24) 100%)`,
-        cardStrong: `linear-gradient(155deg, rgba(var(--uax-dyn-ambient-rgb, 148, 42, 58), 0.42) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 34, 10, 18), 0.64) 50%, rgba(var(--uax-dyn-ambient-rgb, 102, 26, 40), 0.42) 100%)`,
+        card: `radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, calc(0.17 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 66%), radial-gradient(85% 32% at 50% 114%, rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), calc(0.14 * var(--uax-glass-alpha-scale, 1))) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 252, 254, calc(0.15 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-rgb, 96, 24, 38), calc(0.14 * var(--uax-glass-alpha-scale, 1))) 44%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 6, 12), calc(0.24 * var(--uax-glass-alpha-scale, 1))) 100%)`,
+        cardStrong: `linear-gradient(155deg, rgba(var(--uax-dyn-ambient-rgb, 148, 42, 58), 0.46) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 34, 10, 18), 0.72) 50%, rgba(var(--uax-dyn-ambient-rgb, 102, 26, 40), 0.46) 100%)`,
         tile: `linear-gradient(155deg, rgba(255, 252, 254, 0.13) 0%, rgba(var(--uax-dyn-accent-rgb, 255, 220, 224), 0.08) 100%)`,
         tileHover: `linear-gradient(155deg, rgba(255, 252, 254, 0.22) 0%, rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), 0.16) 100%)`,
-        dock: `linear-gradient(162deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), 0.28) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 32, 10, 18), 0.46) 52%, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), 0.22) 100%)`,
+        dock: `linear-gradient(162deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), calc(0.32 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 32, 10, 18), calc(0.52 * var(--uax-glass-alpha-scale, 1))) 52%, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), calc(0.26 * var(--uax-glass-alpha-scale, 1))) 100%)`,
         dockItem: 'rgba(255, 248, 250, 0.86)',
         dockActiveBg: 'linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), 0.26) 55%, rgba(255, 255, 255, 0.12) 100%)',
         dockActiveInk: '#FFFFFF',
@@ -1041,10 +1092,10 @@ const THEMES: ThemeSpec[] = [
         infoInk: '#BAE6FD',
         infoBg: 'rgba(56, 189, 248, 0.24)',
         infoBorder: 'rgba(186, 230, 253, 0.34)',
-        backdropBlur: 'blur(3.5px) saturate(210%) contrast(1.05) brightness(1.08)',
-        backdropStrongBlur: 'blur(8px) saturate(210%) brightness(1.05)',
-        backdropDockBlur: 'blur(6px) saturate(210%) brightness(1.08)',
-        wallpaperVeil: 'linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 3, 7), 0.44) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 9, 2, 6), 0.30) 48%, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 3, 8), 0.56) 100%)',
+        backdropBlur: 'blur(var(--uax-glass-blur-px, 3.5px)) saturate(210%) contrast(1.05) brightness(1.08)',
+        backdropStrongBlur: 'blur(calc(var(--uax-glass-blur-px, 3.5px) + 5px)) saturate(210%) brightness(1.05)',
+        backdropDockBlur: 'blur(calc(var(--uax-glass-blur-px, 3.5px) + 3px)) saturate(210%) brightness(1.08)',
+        wallpaperVeil: 'linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 3, 7), calc(0.44 * var(--uax-glass-alpha-scale, 1))) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 9, 2, 6), calc(0.30 * var(--uax-glass-alpha-scale, 1))) 48%, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 3, 8), calc(0.56 * var(--uax-glass-alpha-scale, 1))) 100%)',
         wallpaperFilter: 'blur(0px) brightness(0.64) contrast(1.08) saturate(1.12)',
         radiusCard: '28px',
         radiusTile: '20px',
@@ -1072,7 +1123,7 @@ const THEMES: ThemeSpec[] = [
   color: var(--t-on-bg-ink) !important;
   text-shadow: var(--t-on-bg-shadow) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn:not(.ct-icon-btn--live), .module-head__back, .app-header__icon-btn--bell) {
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.course-topbar__back, .act-topbar__back, .act-refresh-btn, .ct-icon-btn:not(.ct-icon-btn--live), .module-head__back, .app-header__icon-btn--bell, .app-header__icon-btn--cfg) {
   border-radius: 9999px !important;
   background: radial-gradient(120% 54% at 50% -22%, rgba(255, 255, 255, 0.17) 0%, transparent 66%), linear-gradient(158deg, rgba(255, 252, 254, 0.15) 0%, rgba(var(--uax-dyn-ambient-rgb, 96, 24, 38), 0.14) 44%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 6, 12), 0.24) 100%) !important;
   backdrop-filter: blur(4px) saturate(205%) contrast(1.05) brightness(1.07) !important;
@@ -1084,7 +1135,7 @@ const THEMES: ThemeSpec[] = [
   border-radius: 9999px !important;
 }
 
-/* Tareas Recientes totalmente translúcidas (sin caja oscura detrás) */
+/* Tareas Recientes con portada Pinterest sutil y translúcida sobre Liquid Glass */
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card {
   border-radius: 30px !important;
   background: var(--t-card) !important;
@@ -1092,9 +1143,15 @@ const THEMES: ThemeSpec[] = [
   -webkit-backdrop-filter: var(--t-blur) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__img {
-  display: none !important;
+  display: block !important;
+  opacity: calc(0.36 * var(--uax-glass-alpha-scale, 1)) !important;
+  filter: saturate(1.1) brightness(0.84) !important;
 }
-:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.task-card__media, .task-card__scrim, .task-card__footer) {
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .task-card__scrim {
+  background: linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 4, 8), 0.14) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 4, 8), 0.42) 100%) !important;
+  background-image: linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 4, 8), 0.14) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 12, 4, 8), 0.42) 100%) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) :is(.task-card__media, .task-card__footer) {
   background: transparent !important;
   background-image: none !important;
   border-top: none !important;
@@ -1211,12 +1268,20 @@ const THEMES: ThemeSpec[] = [
   border-radius: 30px !important;
 }
 
-/* Dock compacto pegado abajo (esquinas superiores 16px) + burbuja activa + esfera 3D adaptable */
+/* Dock curvo con muesca central SVG + burbuja activa + esfera 3D flotante adaptable */
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav {
-  border-radius: 16px 16px 0 0 !important;
-  border-bottom: none !important;
-  backdrop-filter: blur(6px) saturate(210%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(6px) saturate(210%) brightness(1.08) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__surface {
+  backdrop-filter: blur(calc(var(--uax-glass-blur-px, 3.5px) + 3px)) saturate(210%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(calc(var(--uax-glass-blur-px, 3.5px) + 3px)) saturate(210%) brightness(1.08) !important;
+}
+:is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__rim path {
+  stroke: rgba(var(--uax-dyn-accent-light-rgb, 255, 240, 242), 0.34) !important;
 }
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__item.is-active {
   border-radius: 12px !important;
@@ -1225,7 +1290,7 @@ const THEMES: ThemeSpec[] = [
 :is(html[data-uax-theme="v4-liquid-glass-teto"], .uax-preview-stage[data-uax-theme="v4-liquid-glass-teto"]) .bottom-nav__fab {
   width: 52px !important;
   height: 52px !important;
-  margin-top: -18px !important;
+  margin-top: -26px !important;
   border-radius: 9999px !important;
   background: radial-gradient(circle at 30% 22%, rgba(var(--uax-dyn-accent-light-rgb, 255, 232, 232), 0.96) 0%, rgba(var(--uax-dyn-accent-rgb, 232, 82, 86), 0.92) 40%, rgba(var(--uax-dyn-accent-deep-rgb, 128, 22, 34), 0.96) 100%) !important;
   border: 1.5px solid var(--uax-dyn-fab-rim, rgba(255, 245, 244, 0.72)) !important;
