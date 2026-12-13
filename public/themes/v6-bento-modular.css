@@ -282,7 +282,7 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
   .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
   .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
   .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
-  .cfg-tile, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
   .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
   .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
 ) {
@@ -293,6 +293,12 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .act-dropzone {
   border-style: dashed !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .cfg-moodle-trace summary {
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--t-accent) !important;
 }
 
 /* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
@@ -330,7 +336,7 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
   .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
   .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
   .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
-  .urgent-banner__due, .urgent-banner__meta, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
+  .urgent-banner__due, .urgent-banner__meta, .urgent-banner__format, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
 ) {
   color: var(--t-soft) !important;
 }
@@ -480,7 +486,7 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
   background: var(--t-accent-soft) !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__media .task-card__title,
-:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__media .task-card__top-badges span {
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__media .task-card__top-badges span:not(.task-card__due-badge) {
   color: #FFFFFF !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
@@ -494,8 +500,9 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
   backdrop-filter: var(--t-blur-dock) !important;
   -webkit-backdrop-filter: var(--t-blur-dock) !important;
   border: var(--t-border-strong) !important;
+  border-bottom: none !important;
   box-shadow: var(--t-dock-shadow) !important;
-  border-radius: var(--t-radius-dock) !important;
+  border-radius: 16px 16px 0 0 !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item {
   color: var(--t-dock-item) !important;
@@ -503,8 +510,9 @@ html[data-uax-theme="v6-bento-modular"] #uax-theme-wallpaper,
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item.is-active {
   background: var(--t-dock-active-bg) !important;
   color: var(--t-dock-active-ink) !important;
-  border-radius: 14px !important;
-  padding: 4px 10px !important;
+  border-radius: 12px !important;
+  padding: 3px 8px !important;
+  height: 40px !important;
 }
 :is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__fab {
   background: var(--t-btn-bg) !important;

@@ -7,37 +7,37 @@
   --t-screen-img: none;
   --t-screen-size: auto;
   --t-ink: #FFFDFC;
-  --t-soft: rgba(255, 242, 241, 0.90);
-  --t-faint: rgba(255, 226, 224, 0.78);
+  --t-soft: rgba(255, 245, 248, 0.90);
+  --t-faint: rgba(255, 236, 242, 0.78);
   --t-on-bg-ink: #FFFDFC;
-  --t-on-bg-soft: rgba(255, 238, 237, 0.92);
-  --t-on-bg-shadow: 0 2px 12px rgba(10, 2, 5, 0.85), 0 1px 3px rgba(0, 0, 0, 0.70);
-  --t-card: linear-gradient(135deg, rgba(108, 36, 48, 0.22) 0%, rgba(38, 14, 22, 0.28) 100%);
-  --t-card-strong: linear-gradient(135deg, rgba(124, 42, 56, 0.42) 0%, rgba(40, 14, 22, 0.56) 100%);
-  --t-tile: rgba(255, 238, 237, 0.12);
-  --t-tile-hover: rgba(255, 238, 237, 0.20);
-  --t-dock: linear-gradient(135deg, rgba(96, 32, 44, 0.36) 0%, rgba(32, 12, 19, 0.48) 100%);
-  --t-dock-item: rgba(255, 242, 241, 0.86);
-  --t-dock-active-bg: rgba(240, 133, 138, 0.26);
+  --t-on-bg-soft: rgba(255, 245, 248, 0.92);
+  --t-on-bg-shadow: 0 2px 12px rgba(6, 4, 10, 0.85), 0 1px 3px rgba(0, 0, 0, 0.70);
+  --t-card: linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), 0.22) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), 0.28) 100%);
+  --t-card-strong: linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 124, 42, 56), 0.44) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), 0.60) 100%);
+  --t-tile: rgba(255, 244, 246, 0.12);
+  --t-tile-hover: rgba(var(--uax-dyn-accent-rgb, 230, 100, 106), 0.20);
+  --t-dock: linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 96, 32, 44), 0.40) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 32, 12, 19), 0.56) 100%);
+  --t-dock-item: rgba(255, 248, 250, 0.86);
+  --t-dock-active-bg: rgba(var(--uax-dyn-accent-rgb, 240, 133, 138), 0.28);
   --t-dock-active-ink: #FFFFFF;
-  --t-topbar-bg: linear-gradient(135deg, rgba(108, 36, 48, 0.20) 0%, rgba(38, 14, 22, 0.26) 100%);
-  --t-border: 1px solid rgba(255, 228, 226, 0.24);
-  --t-border-strong: 1px solid rgba(255, 236, 234, 0.34);
-  --t-shadow: 0 12px 30px rgba(8, 2, 5, 0.34), inset 0 1px 0 rgba(255, 246, 244, 0.28);
-  --t-dock-shadow: 0 16px 36px rgba(6, 2, 4, 0.52), inset 0 1px 0 rgba(255, 246, 244, 0.28);
-  --t-accent: #E6646A;
-  --t-accent-ink: #FFD5D3;
-  --t-accent-soft: rgba(232, 100, 108, 0.26);
-  --t-accent-border: rgba(255, 213, 211, 0.36);
+  --t-topbar-bg: linear-gradient(135deg, rgba(var(--uax-dyn-ambient-rgb, 108, 36, 48), 0.22) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 38, 14, 22), 0.28) 100%);
+  --t-border: 1px solid rgba(255, 245, 248, 0.24);
+  --t-border-strong: 1px solid rgba(255, 248, 250, 0.34);
+  --t-shadow: 0 12px 30px rgba(8, 6, 12, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --t-dock-shadow: 0 -8px 26px rgba(6, 4, 10, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --t-accent: rgb(var(--uax-dyn-accent-rgb, 230, 100, 106));
+  --t-accent-ink: var(--uax-dyn-accent-ink, #FFD5D3);
+  --t-accent-soft: rgba(var(--uax-dyn-accent-rgb, 232, 100, 108), 0.26);
+  --t-accent-border: rgba(var(--uax-dyn-accent-light-rgb, 255, 213, 211), 0.36);
   --t-hi-ink: #FFF3C4;
   --t-hi-soft: rgba(255, 243, 196, 0.18);
-  --t-btn-bg: linear-gradient(135deg, rgba(232, 92, 100, 0.90), rgba(176, 40, 52, 0.92));
-  --t-btn-ink: #FFFFFF;
-  --t-btn-border: 1px solid rgba(255, 235, 235, 0.42);
-  --t-btn-shadow: 0 6px 18px rgba(176, 40, 52, 0.38);
-  --t-ghost-bg: rgba(255, 238, 237, 0.14);
+  --t-btn-bg: linear-gradient(135deg, rgba(var(--uax-dyn-accent-light-rgb, 232, 92, 100), 0.92), rgba(var(--uax-dyn-accent-deep-rgb, 176, 40, 52), 0.94));
+  --t-btn-ink: var(--uax-dyn-btn-ink, #FFFFFF);
+  --t-btn-border: 1px solid var(--uax-dyn-btn-border, rgba(255, 235, 235, 0.42));
+  --t-btn-shadow: 0 6px 18px rgba(var(--uax-dyn-accent-deep-rgb, 176, 40, 52), 0.38);
+  --t-ghost-bg: rgba(255, 248, 250, 0.14);
   --t-ghost-ink: #FFFDFC;
-  --t-ghost-border: 1px solid rgba(255, 228, 226, 0.24);
+  --t-ghost-border: 1px solid rgba(255, 245, 248, 0.24);
   --t-ok-ink: #A7F3D0;
   --t-ok-bg: rgba(16, 185, 129, 0.24);
   --t-ok-border: rgba(167, 243, 208, 0.35);
@@ -53,12 +53,12 @@
   --t-blur: blur(8px) saturate(140%);
   --t-blur-strong: blur(12px) saturate(150%);
   --t-blur-dock: blur(10px) saturate(145%);
-  --t-veil: linear-gradient(180deg, rgba(28, 10, 16, 0.26) 0%, rgba(20, 8, 12, 0.18) 48%, rgba(22, 8, 14, 0.38) 100%);
+  --t-veil: linear-gradient(180deg, rgba(var(--uax-dyn-ambient-deep-rgb, 28, 10, 16), 0.28) 0%, rgba(var(--uax-dyn-ambient-deep-rgb, 20, 8, 12), 0.20) 48%, rgba(var(--uax-dyn-ambient-deep-rgb, 22, 8, 14), 0.40) 100%);
   --t-wp-filter: brightness(0.76) contrast(1.06);
   --t-radius-card: 24px;
   --t-radius-tile: 16px;
   --t-radius-btn: 14px;
-  --t-radius-dock: 26px;
+  --t-radius-dock: 16px 16px 0 0;
   --t-pattern-op: 0.02;
   --t-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
   --t-font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
@@ -70,37 +70,37 @@
   --t-screen-img: none;
   --t-screen-size: auto;
   --t-ink: #2A0E16;
-  --t-soft: rgba(54, 18, 28, 0.86);
-  --t-faint: rgba(74, 28, 40, 0.78);
+  --t-soft: rgba(34, 24, 36, 0.86);
+  --t-faint: rgba(54, 38, 56, 0.78);
   --t-on-bg-ink: #FFFDFD;
   --t-on-bg-soft: rgba(255, 245, 245, 0.94);
-  --t-on-bg-shadow: 0 2px 12px rgba(72, 14, 26, 0.65), 0 1px 3px rgba(40, 6, 14, 0.50);
-  --t-card: linear-gradient(135deg, rgba(255, 249, 249, 0.64) 0%, rgba(252, 232, 234, 0.52) 100%);
-  --t-card-strong: linear-gradient(135deg, rgba(255, 249, 249, 0.78) 0%, rgba(250, 226, 228, 0.68) 100%);
-  --t-tile: rgba(255, 252, 252, 0.56);
-  --t-tile-hover: rgba(255, 252, 252, 0.74);
-  --t-dock: linear-gradient(135deg, rgba(255, 248, 248, 0.72) 0%, rgba(250, 224, 226, 0.58) 100%);
-  --t-dock-item: #5B1E2D;
-  --t-dock-active-bg: rgba(196, 44, 58, 0.16);
-  --t-dock-active-ink: #8C1B28;
-  --t-topbar-bg: linear-gradient(135deg, rgba(255, 249, 249, 0.62) 0%, rgba(252, 232, 234, 0.48) 100%);
+  --t-on-bg-shadow: 0 2px 12px rgba(24, 14, 26, 0.65), 0 1px 3px rgba(16, 8, 14, 0.50);
+  --t-card: linear-gradient(135deg, rgba(255, 252, 254, 0.68) 0%, rgba(var(--uax-dyn-accent-light-rgb, 252, 232, 234), 0.46) 100%);
+  --t-card-strong: linear-gradient(135deg, rgba(255, 252, 254, 0.82) 0%, rgba(var(--uax-dyn-accent-light-rgb, 250, 226, 228), 0.62) 100%);
+  --t-tile: rgba(255, 252, 252, 0.58);
+  --t-tile-hover: rgba(255, 252, 252, 0.76);
+  --t-dock: linear-gradient(135deg, rgba(255, 252, 254, 0.74) 0%, rgba(var(--uax-dyn-accent-light-rgb, 250, 224, 226), 0.54) 100%);
+  --t-dock-item: #262030;
+  --t-dock-active-bg: rgba(var(--uax-dyn-accent-rgb, 196, 44, 58), 0.18);
+  --t-dock-active-ink: var(--uax-dyn-accent-ink-light, #8C1B28);
+  --t-topbar-bg: linear-gradient(135deg, rgba(255, 252, 254, 0.64) 0%, rgba(var(--uax-dyn-accent-light-rgb, 252, 232, 234), 0.44) 100%);
   --t-border: 1px solid rgba(255, 255, 255, 0.66);
   --t-border-strong: 1px solid rgba(255, 255, 255, 0.82);
-  --t-shadow: 0 10px 26px rgba(88, 20, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-  --t-dock-shadow: 0 14px 32px rgba(88, 20, 30, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-  --t-accent: #C42C3A;
-  --t-accent-ink: #9E1E2B;
-  --t-accent-soft: rgba(196, 44, 58, 0.15);
-  --t-accent-border: rgba(196, 44, 58, 0.30);
-  --t-hi-ink: #8C1B28;
-  --t-hi-soft: rgba(196, 44, 58, 0.14);
-  --t-btn-bg: linear-gradient(135deg, #D63E4B, #9E1E2B);
-  --t-btn-ink: #FFFFFF;
-  --t-btn-border: 1px solid rgba(255, 255, 255, 0.55);
-  --t-btn-shadow: 0 6px 16px rgba(158, 30, 43, 0.28);
+  --t-shadow: 0 10px 26px rgba(18, 20, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --t-dock-shadow: 0 -8px 26px rgba(18, 20, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --t-accent: rgb(var(--uax-dyn-accent-rgb, 196, 44, 58));
+  --t-accent-ink: var(--uax-dyn-accent-ink-light, #9E1E2B);
+  --t-accent-soft: rgba(var(--uax-dyn-accent-rgb, 196, 44, 58), 0.16);
+  --t-accent-border: rgba(var(--uax-dyn-accent-rgb, 196, 44, 58), 0.32);
+  --t-hi-ink: var(--uax-dyn-accent-ink-light, #8C1B28);
+  --t-hi-soft: rgba(var(--uax-dyn-accent-rgb, 196, 44, 58), 0.14);
+  --t-btn-bg: linear-gradient(135deg, rgb(var(--uax-dyn-accent-light-rgb, 214, 62, 75)), rgb(var(--uax-dyn-accent-deep-rgb, 158, 30, 43)));
+  --t-btn-ink: var(--uax-dyn-btn-ink, #FFFFFF);
+  --t-btn-border: 1px solid var(--uax-dyn-btn-border, rgba(255, 255, 255, 0.55));
+  --t-btn-shadow: 0 6px 16px rgba(var(--uax-dyn-accent-deep-rgb, 158, 30, 43), 0.28);
   --t-ghost-bg: rgba(255, 252, 252, 0.62);
-  --t-ghost-ink: #2A0E16;
-  --t-ghost-border: 1px solid rgba(158, 30, 43, 0.22);
+  --t-ghost-ink: #1E1B24;
+  --t-ghost-border: 1px solid rgba(var(--uax-dyn-accent-rgb, 158, 30, 43), 0.22);
   --t-ok-ink: #065F46;
   --t-ok-bg: rgba(16, 185, 129, 0.20);
   --t-ok-border: rgba(6, 95, 70, 0.30);
@@ -116,12 +116,12 @@
   --t-blur: blur(8px) saturate(140%);
   --t-blur-strong: blur(12px) saturate(150%);
   --t-blur-dock: blur(10px) saturate(145%);
-  --t-veil: linear-gradient(180deg, rgba(255, 238, 240, 0.20) 0%, rgba(250, 222, 224, 0.12) 50%, rgba(242, 198, 202, 0.24) 100%);
+  --t-veil: linear-gradient(180deg, rgba(255, 244, 246, 0.20) 0%, rgba(250, 232, 236, 0.12) 50%, rgba(242, 210, 218, 0.24) 100%);
   --t-wp-filter: brightness(0.92) saturate(1.06);
   --t-radius-card: 24px;
   --t-radius-tile: 16px;
   --t-radius-btn: 14px;
-  --t-radius-dock: 26px;
+  --t-radius-dock: 16px 16px 0 0;
   --t-pattern-op: 0.02;
 }
 
@@ -301,7 +301,7 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
   .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
   .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
   .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge,
-  .cfg-tile, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
+  .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace,
   .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
   .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
 ) {
@@ -312,6 +312,12 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
 }
 :is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .act-dropzone {
   border-style: dashed !important;
+}
+:is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .cfg-moodle-trace summary {
+  color: var(--t-accent-ink) !important;
+}
+:is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--t-accent) !important;
 }
 
 /* ===== TEXTOS Y JERARQUÍA DE CONTRASTE (ADIÓS BLANCO SOBRE BLANCO) ===== */
@@ -349,7 +355,7 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
   .avp-sub, .avp-toggle-row span, .avp-mode-single, .profile-modern__sub, .pf-preview-box__text,
   .grades-summary p, .grade-card__teacher, .grade-card__score-lbl, .grade-ap-cell__title, .grade-ap-cell__pa, .grade-card__foot, .grade-formula,
   .att-card__sub, .tasks-summary, .task-row-card p, .survey-card p, .sv-teacher p, .upd-checked, .upd-release-card__date, .upd-release-card__size, .upd-changelog, .upd-toggle-row p,
-  .urgent-banner__due, .urgent-banner__meta, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
+  .urgent-banner__due, .urgent-banner__meta, .urgent-banner__format, .next-class-card__label, .activity-card__meta-top, .task-card__date, .uax-muted, .notif-sheet__item p
 ) {
   color: var(--t-soft) !important;
 }
@@ -499,7 +505,7 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
   background: var(--t-accent-soft) !important;
 }
 :is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .task-card__media .task-card__title,
-:is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .task-card__media .task-card__top-badges span {
+:is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .task-card__media .task-card__top-badges span:not(.task-card__due-badge) {
   color: #FFFFFF !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
@@ -513,8 +519,9 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
   backdrop-filter: var(--t-blur-dock) !important;
   -webkit-backdrop-filter: var(--t-blur-dock) !important;
   border: var(--t-border-strong) !important;
+  border-bottom: none !important;
   box-shadow: var(--t-dock-shadow) !important;
-  border-radius: var(--t-radius-dock) !important;
+  border-radius: 16px 16px 0 0 !important;
 }
 :is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .bottom-nav__item {
   color: var(--t-dock-item) !important;
@@ -522,8 +529,9 @@ html[data-uax-theme="v3-glass-teto"] #uax-theme-wallpaper::after {
 :is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .bottom-nav__item.is-active {
   background: var(--t-dock-active-bg) !important;
   color: var(--t-dock-active-ink) !important;
-  border-radius: 14px !important;
-  padding: 4px 10px !important;
+  border-radius: 12px !important;
+  padding: 3px 8px !important;
+  height: 40px !important;
 }
 :is(html[data-uax-theme="v3-glass-teto"], .uax-preview-stage[data-uax-theme="v3-glass-teto"]) .bottom-nav__fab {
   background: var(--t-btn-bg) !important;
