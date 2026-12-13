@@ -796,3 +796,61 @@ describe('Portal Web Unificado, Interfaz Sin Header y Publicación APK', () => {
     expect(resHeader.status).toBe(200);
   });
 });
+
+describe('Temas CSS Descargables y Preferencias Sin Voz / Solo Texto', () => {
+  test('GET /api/v1/themes lista los 8 estilos y sirve el CSS de cada tema', async () => {
+    const res = await app.request('/api/v1/themes');
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      ok: boolean;
+      count: number;
+      themes: Array<{ id: string; supportsWallpaper: boolean; cssUrl: string | null; sizeBytes: number }>;
+    };
+    expect(json.ok).toBe(true);
+    expect(json.count).toBe(8);
+    expect(json.themes.find((t) => t.id === 'v3-glass-teto')?.supportsWallpaper).toBe(true);
+    expect(json.themes.find((t) => t.id === 'v4-liquid-glass-teto')?.supportsWallpaper).toBe(true);
+    expect(json.themes.find((t) => t.id === 'v5-linear-vercel')?.supportsWallpaper).toBe(false);
+
+    const cssRes = await app.request('/api/v1/themes/v4-liquid-glass-teto.css');
+    expect(cssRes.status).toBe(200);
+    expect(cssRes.headers.get('content-type') || '').toContain('text/css');
+    const cssText = await cssRes.text();
+    expect(cssText).toContain('--t-lg-fill');
+  });
+
+  test('PATCH /api/v1/auth/preferencias acepta voice_model_id=none, voice_notifications_enabled=false y theme_id', async () => {
+    const reg = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: 'test_uax_999999z', pass: 'PassTest!2026' }),
+    });
+    const regJson = (await reg.json()) as { token: string };
+    expect(reg.status).toBe(201);
+
+    const prefRes = await app.request('/api/v1/auth/preferencias', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${regJson.token}`,
+      },
+      body: JSON.stringify({
+        voice_model_id: 'none',
+        voice_enabled: false,
+        voice_notifications_enabled: false,
+        theme_id: 'v3-glass-teto',
+        theme_mode: 'light',
+      }),
+    });
+    expect(prefRes.status).toBe(200);
+    const prefJson = (await prefRes.json()) as {
+      ok: boolean;
+      user: { voice_enabled: boolean; voice_notifications_enabled: boolean; theme_id: string; theme_mode: string };
+    };
+    expect(prefJson.ok).toBe(true);
+    expect(prefJson.user.voice_enabled).toBe(false);
+    expect(prefJson.user.voice_notifications_enabled).toBe(false);
+    expect(prefJson.user.theme_id).toBe('v3-glass-teto');
+    expect(prefJson.user.theme_mode).toBe('light');
+  });
+});

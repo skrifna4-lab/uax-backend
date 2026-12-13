@@ -17,6 +17,7 @@ import {
   connectErpWithCookie,
   fetchErpDatosGenerales,
   loginErp,
+  prewarmUserErp,
 } from '../services/erp.service.ts';
 import { registerSessionLease } from '../services/keepalive.service.ts';
 import {
@@ -36,6 +37,10 @@ const registerSchema = z.object({
   pass: z.string().min(4).max(200),
   voice_model_id: z.string().trim().optional(),
   thinking_style: z.string().trim().max(40).optional(),
+  voice_enabled: z.boolean().optional(),
+  voice_notifications_enabled: z.boolean().optional(),
+  theme_id: z.string().trim().max(64).optional(),
+  theme_mode: z.enum(['light', 'dark']).optional(),
 });
 
 const loginSchema = z.object({
@@ -46,6 +51,10 @@ const loginSchema = z.object({
 const preferenciasSchema = z.object({
   voice_model_id: z.string().trim().min(1).optional(),
   thinking_style: z.string().trim().min(1).max(40).optional(),
+  voice_enabled: z.boolean().optional(),
+  voice_notifications_enabled: z.boolean().optional(),
+  theme_id: z.string().trim().min(1).max(64).optional(),
+  theme_mode: z.enum(['light', 'dark']).optional(),
 });
 
 const connectErpSchema = z.object({
@@ -67,6 +76,10 @@ const onboardingSchema = z.object({
   aula_mode: z.enum(['unlimited', 'keep']).optional().default('unlimited'),
   voice_model_id: z.string().trim().optional(),
   thinking_style: z.string().trim().max(40).optional(),
+  voice_enabled: z.boolean().optional(),
+  voice_notifications_enabled: z.boolean().optional(),
+  theme_id: z.string().trim().max(64).optional(),
+  theme_mode: z.enum(['light', 'dark']).optional(),
 });
 
 async function linkErpForUser(
@@ -179,6 +192,7 @@ async function linkErpForUser(
   });
 
   const stage = await recomputeUserStageAndIdentity(idUser);
+  prewarmUserErp(idUser);
   return { erpCodigo, datos: d, imagenUrl, stage };
 }
 
@@ -270,6 +284,10 @@ authRoutes.post('/register', async (c) => {
   const user = await upsertUser(parsed.data.codigo, parsed.data.pass, {
     voiceModelId: parsed.data.voice_model_id,
     thinkingStyle: parsed.data.thinking_style,
+    voiceEnabled: parsed.data.voice_enabled,
+    voiceNotificationsEnabled: parsed.data.voice_notifications_enabled,
+    themeId: parsed.data.theme_id,
+    themeMode: parsed.data.theme_mode,
   });
 
   const issued = signUserToken({ idUser: user.id, codigo: user.codigo });
@@ -277,6 +295,9 @@ authRoutes.post('/register', async (c) => {
   registerSessionLease(user.id);
   if (summary?.aula_estado === 'activo') {
     prewarmUserAula(user.id);
+  }
+  if (summary?.erp_estado === 'activo') {
+    prewarmUserErp(user.id);
   }
 
   return c.json(
@@ -308,6 +329,9 @@ authRoutes.post('/login', async (c) => {
   if (summary?.aula_estado === 'activo') {
     prewarmUserAula(user.id);
   }
+  if (summary?.erp_estado === 'activo') {
+    prewarmUserErp(user.id);
+  }
 
   return c.json({
     ok: true,
@@ -323,6 +347,8 @@ authRoutes.get('/me', requireUserAuth, async (c) => {
   if (!summary) {
     return c.json({ ok: false, error: 'Usuario no encontrado.' }, 404);
   }
+  if (summary.aula_estado === 'activo') prewarmUserAula(idUser);
+  if (summary.erp_estado === 'activo') prewarmUserErp(idUser);
   return c.json({
     ok: true,
     user: summary,
@@ -341,6 +367,10 @@ authRoutes.patch('/preferencias', requireUserAuth, async (c) => {
   const updated = await updateUserPreferences(idUser, {
     voiceModelId: parsed.data.voice_model_id,
     thinkingStyle: parsed.data.thinking_style,
+    voiceEnabled: parsed.data.voice_enabled,
+    voiceNotificationsEnabled: parsed.data.voice_notifications_enabled,
+    themeId: parsed.data.theme_id,
+    themeMode: parsed.data.theme_mode,
   });
   return c.json({ ok: true, user: updated });
 });
@@ -416,10 +446,21 @@ authRoutes.post('/onboarding', requireUserAuth, async (c) => {
     });
   }
 
-  if (d.voice_model_id || d.thinking_style) {
+  if (
+    d.voice_model_id !== undefined ||
+    d.thinking_style !== undefined ||
+    d.voice_enabled !== undefined ||
+    d.voice_notifications_enabled !== undefined ||
+    d.theme_id !== undefined ||
+    d.theme_mode !== undefined
+  ) {
     results.preferencias = await updateUserPreferences(idUser, {
       voiceModelId: d.voice_model_id,
       thinkingStyle: d.thinking_style,
+      voiceEnabled: d.voice_enabled,
+      voiceNotificationsEnabled: d.voice_notifications_enabled,
+      themeId: d.theme_id,
+      themeMode: d.theme_mode,
     });
   }
 

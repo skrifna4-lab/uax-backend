@@ -178,14 +178,37 @@ export async function sendPushToUser(idUser: string, input: SendPushInput) {
     };
   }
 
+  let voicePushEnabled = true;
+  try {
+    const prefRes = await query<{ voice_notifications_enabled?: boolean }>(
+      `SELECT voice_notifications_enabled FROM uax.users WHERE id = $1 LIMIT 1`,
+      [idUser],
+    );
+    if (prefRes.rows[0]?.voice_notifications_enabled === false) {
+      voicePushEnabled = false;
+    }
+  } catch {
+    voicePushEnabled = true;
+  }
+
+  const effectiveAudioUrl = voicePushEnabled ? input.audioUrl || '' : '';
+  const effectiveAudioUrls = voicePushEnabled
+    ? input.audioUrls?.length
+      ? input.audioUrls
+      : input.audioUrl
+        ? [input.audioUrl]
+        : []
+    : [];
+
   const eventId = randomUUID();
   const dataPayload: Record<string, string> = {
     eventId,
     tipo: input.tipo,
     title: input.title,
     body: input.body,
-    audioUrl: input.audioUrl || '',
-    audioUrls: JSON.stringify(input.audioUrls?.length ? input.audioUrls : input.audioUrl ? [input.audioUrl] : []),
+    audioUrl: effectiveAudioUrl,
+    audioUrls: JSON.stringify(effectiveAudioUrls),
+    voiceEnabled: voicePushEnabled ? 'true' : 'false',
     courseId: input.courseId ? String(input.courseId) : '',
     courseKey: input.courseKey || '',
     courseName: input.courseName || '',
@@ -304,11 +327,13 @@ export async function scanAndNotifyUserTasks(
   options?: { dryRun?: boolean; forceRefresh?: boolean },
 ) {
   const dryRun = options?.dryRun === true;
-  const userRes = await query<{ voice_model_id: string }>(
-    `SELECT voice_model_id FROM uax.users WHERE id = $1 LIMIT 1`,
+  const userRes = await query<{ voice_model_id: string; voice_notifications_enabled?: boolean }>(
+    `SELECT voice_model_id, COALESCE(voice_notifications_enabled, TRUE) AS voice_notifications_enabled
+     FROM uax.users WHERE id = $1 LIMIT 1`,
     [idUser],
   );
   const voiceId = userRes.rows[0]?.voice_model_id || 'kumanta';
+  const voicePushEnabled = userRes.rows[0]?.voice_notifications_enabled !== false;
 
   const radar = await scanAulaRadar(idUser, { forceRefresh: options?.forceRefresh });
   const pendingItems = (radar.items || []).filter(
@@ -368,12 +393,21 @@ export async function scanAndNotifyUserTasks(
   const dueText = due12hVal || 'Disponible para subir';
   const body = `${chosen.item.course} · ${dueText.startsWith('Entrega') ? dueText : `Entrega: ${dueText}`}`;
 
-  const audio = await resolveTaskAlertAudio({
-    voiceId,
-    alertKind: chosen.alertKind,
-    courseName: chosen.item.course,
-    moodleCourseId: String(chosen.item.course_id),
-  });
+  const audio = voicePushEnabled
+    ? await resolveTaskAlertAudio({
+        voiceId,
+        alertKind: chosen.alertKind,
+        courseName: chosen.item.course,
+        moodleCourseId: String(chosen.item.course_id),
+      })
+    : {
+        voiceId: 'none',
+        audioUrl: undefined as string | undefined,
+        audioUrls: [] as string[],
+        cursoKey: '',
+        hasCourseAudio: false,
+        cached: false,
+      };
 
   if (dryRun) {
     return {

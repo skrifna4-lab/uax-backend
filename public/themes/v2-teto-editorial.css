@@ -1,0 +1,212 @@
+/* UAX Theme v2 — Teto Editorial (Claro + Oscuro) */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap');
+
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) {
+  --t-bg: #0C0C12;
+  --t-card: #15151F;
+  --t-tile: #1D1D2A;
+  --t-ink: #F8F5F1;
+  --t-soft: #9694A8;
+  --t-faint: #67657A;
+  --t-accent: #E04C4E;
+  --t-accent-soft: rgba(224, 76, 78, 0.16);
+  --t-cream: #FAEDB7;
+  --t-coral: #F4777F;
+  --t-line: rgba(255, 255, 255, 0.07);
+  --t-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  --t-dock-bg: rgba(21, 21, 31, 0.94);
+  --t-dock-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
+  --t-glow-a: rgba(224, 76, 78, 0.16);
+  --t-glow-b: rgba(250, 237, 183, 0.08);
+}
+
+:is(html[data-uax-theme="v2-teto-editorial"][data-uax-mode="light"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"][data-uax-mode="light"]) {
+  --t-bg: #F7F3EE;
+  --t-card: #FFFFFF;
+  --t-tile: #F2ECE5;
+  --t-ink: #15141A;
+  --t-soft: #6C6978;
+  --t-faint: #9B97A6;
+  --t-accent: #E04C4E;
+  --t-accent-soft: rgba(224, 76, 78, 0.12);
+  --t-cream: #D97706;
+  --t-coral: #E04C4E;
+  --t-line: rgba(21, 20, 26, 0.07);
+  --t-shadow: 0 8px 24px rgba(21, 20, 26, 0.07);
+  --t-dock-bg: rgba(255, 255, 255, 0.92);
+  --t-dock-shadow: 0 14px 34px rgba(21, 20, 26, 0.14);
+  --t-glow-a: rgba(224, 76, 78, 0.10);
+  --t-glow-b: rgba(250, 237, 183, 0.24);
+}
+
+html[data-uax-theme="v2-teto-editorial"] body,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-shell {
+  background-color: var(--t-bg) !important;
+  background-image:
+    radial-gradient(circle at 16% 14%, var(--t-glow-a), transparent 44%),
+    radial-gradient(circle at 86% 84%, var(--t-glow-b), transparent 45%) !important;
+  color: var(--t-ink) !important;
+}
+
+/* Header estático con estética editorial limpia */
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header {
+  position: relative !important;
+  padding: 6px 2px 10px !important;
+  background: transparent !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header__sub {
+  color: var(--t-coral) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  font-size: 0.65rem !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header__name {
+  font-family: 'Barlow Condensed', var(--font-sans) !important;
+  font-size: 1.28rem !important;
+  letter-spacing: 0.02em !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header__avatar-wrap {
+  background: linear-gradient(135deg, #E04C4E, #FAEDB7) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header__icon-btn--live {
+  background: linear-gradient(135deg, #E04C4E, #C63A3C) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(224, 76, 78, 0.38) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .app-header__icon-btn--bell {
+  background: var(--t-card) !important;
+  color: var(--t-ink) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+
+/* Superficies */
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) :is(
+  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
+  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .radar-card, .task-item, .curso-hero,
+  .curso-tab-panel, .unit-card, .act-hero, .uax-sheet
+) {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: 20px !important;
+}
+
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .next-class-card__icon {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .next-class-card__room {
+  background: var(--t-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .urgent-banner {
+  border-left: 4px solid #F4777F !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .urgent-banner__badge {
+  background: var(--t-accent) !important;
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .urgent-banner__btn {
+  background: var(--t-accent) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+/* Tipografía condensada en títulos */
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) :is(
+  .section-head__title, .urgent-banner__title, .task-card__title, .module-head__title
+) {
+  font-family: 'Barlow Condensed', var(--font-sans) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .section-head__title {
+  padding-left: 10px !important;
+  border-left: 3px solid var(--t-accent) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) :is(
+  .next-class-card__course, .activity-card__title, .mp-hero-name, .cfg-moodle-card strong
+) {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) :is(
+  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .module-head__sub, .activity-chip
+) {
+  color: var(--t-soft) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .section-head__link {
+  color: var(--t-accent) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .panel-sync-btn,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .module-head__back {
+  background: var(--t-tile) !important;
+  color: var(--t-ink) !important;
+  border: 1px solid var(--t-line) !important;
+}
+
+/* Carrusel de tareas */
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__title {
+  color: #FFFFFF !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__scrim {
+  background: linear-gradient(180deg, rgba(21, 20, 26, 0.14) 0%, rgba(21, 20, 26, 0.64) 58%, #15151F 100%) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__footer {
+  background: var(--t-card) !important;
+  border-top: 1px solid var(--t-line) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__date,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__date strong {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__course-pill,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-card__cta,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .cfg-upd-btn,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .task-sheet__btn,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .urgent-sheet__submit,
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .notif-sheet__cta {
+  background: var(--t-accent) !important;
+  color: #FFFFFF !important;
+}
+
+/* Barra inferior Editorial flotante con FAB cuadrado redondeado */
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .bottom-nav {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(10px + var(--safe-bottom)) !important;
+  width: calc(100% - 22px) !important;
+  max-width: 458px !important;
+  border-radius: 26px !important;
+  padding: 6px 8px !important;
+  min-height: 66px !important;
+  background: var(--t-dock-bg) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-dock-shadow) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .bottom-nav__item {
+  color: var(--t-soft) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .bottom-nav__item.is-active {
+  color: var(--t-accent) !important;
+}
+:is(html[data-uax-theme="v2-teto-editorial"], .uax-preview-stage[data-uax-theme="v2-teto-editorial"]) .bottom-nav__fab {
+  width: 56px !important;
+  height: 56px !important;
+  margin-top: -22px !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg, #E85A5C 0%, #CC383B 100%) !important;
+  border: 2px solid #FAEDB7 !important;
+  box-shadow: 0 10px 24px rgba(224, 76, 78, 0.45) !important;
+}

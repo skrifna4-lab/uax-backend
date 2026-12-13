@@ -1,0 +1,187 @@
+/* UAX Theme v6 — Bento Modular Apple × Notion × Things 3 (Claro + Oscuro) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) {
+  --t-bg: #F3F4F7;
+  --t-card: #FFFFFF;
+  --t-tile: #F5F7FA;
+  --t-line: rgba(15, 23, 42, 0.06);
+  --t-ink: #111827;
+  --t-soft: #4B5563;
+  --t-muted: #9CA3AF;
+  --t-sky: #0284C7;
+  --t-sky-bg: rgba(14, 165, 233, 0.12);
+  --t-teal: #0D9488;
+  --t-teal-bg: rgba(20, 184, 166, 0.14);
+  --t-rose: #E11D48;
+  --t-rose-bg: rgba(225, 29, 72, 0.11);
+  --t-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --t-dock: rgba(255, 255, 255, 0.90);
+  --t-dock-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+:is(html[data-uax-theme="v6-bento-modular"][data-uax-mode="dark"], .uax-preview-stage[data-uax-theme="v6-bento-modular"][data-uax-mode="dark"]) {
+  --t-bg: #0F1216;
+  --t-card: #171C22;
+  --t-tile: #1F262F;
+  --t-line: rgba(255, 255, 255, 0.075);
+  --t-ink: #F3F4F6;
+  --t-soft: #9CA3AF;
+  --t-muted: #6B7280;
+  --t-sky: #38BDF8;
+  --t-sky-bg: rgba(56, 189, 248, 0.15);
+  --t-teal: #2DD4BF;
+  --t-teal-bg: rgba(45, 212, 191, 0.16);
+  --t-rose: #FB7185;
+  --t-rose-bg: rgba(251, 113, 133, 0.16);
+  --t-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --t-dock: rgba(23, 28, 34, 0.92);
+  --t-dock-shadow: 0 16px 38px rgba(0, 0, 0, 0.56);
+}
+
+html[data-uax-theme="v6-bento-modular"] body,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-shell {
+  background-color: var(--t-bg) !important;
+  background-image:
+    radial-gradient(ellipse 60% 42% at 18% 8%, rgba(14, 165, 233, 0.09), transparent 60%),
+    radial-gradient(ellipse 52% 40% at 86% 90%, rgba(20, 184, 166, 0.09), transparent 58%) !important;
+  font-family: 'Inter', var(--font-sans) !important;
+  color: var(--t-ink) !important;
+}
+
+/* Header estático estilo Bento Card */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header {
+  position: relative !important;
+  padding: 10px 12px !important;
+  border-radius: 22px !important;
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__sub {
+  color: var(--t-soft) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__name {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__avatar-wrap {
+  background: linear-gradient(145deg, #0EA5E9, #0D9488) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__icon-btn--live {
+  background: var(--t-rose-bg) !important;
+  color: var(--t-rose) !important;
+  border: 1px solid rgba(225, 29, 72, 0.22) !important;
+  box-shadow: none !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .app-header__icon-btn--bell {
+  background: var(--t-tile) !important;
+  color: var(--t-ink) !important;
+  border: 1px solid var(--t-line) !important;
+}
+
+/* Tarjetas Bento */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
+  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .course-hero, .course-tabpanel,
+  .ct-gen-card, .ct-unit-card, .ct-cat-card, .act-card, .act-table-card, .uax-sheet
+) {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+  color: var(--t-ink) !important;
+  border-radius: 22px !important;
+}
+
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .next-class-card__icon {
+  background: var(--t-teal-bg) !important;
+  color: var(--t-teal) !important;
+  border-radius: 14px !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .next-class-card__room {
+  background: var(--t-sky-bg) !important;
+  color: var(--t-sky) !important;
+  border-radius: 10px !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .urgent-banner__badge {
+  background: var(--t-rose-bg) !important;
+  color: var(--t-rose) !important;
+  border-radius: 999px !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .urgent-banner__btn, .task-card__cta, .task-card__course-pill, .cfg-upd-btn,
+  .task-sheet__btn, .urgent-sheet__submit, .notif-sheet__cta
+) {
+  background: #0284C7 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .section-head__title, .next-class-card__course, .urgent-banner__title, .activity-card__title, .module-head__title, .mp-hero-name
+) {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) :is(
+  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .module-head__sub, .activity-chip
+) {
+  color: var(--t-soft) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .section-head__link {
+  color: var(--t-sky) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .panel-sync-btn,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .module-head__back {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  color: var(--t-soft) !important;
+}
+
+/* Carrusel Bento */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-shadow) !important;
+  border-radius: 22px !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__scrim {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.62) 60%, #0F172A 100%) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__footer {
+  background: var(--t-card) !important;
+  border-top: 1px solid var(--t-line) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__date,
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .task-card__date strong {
+  color: var(--t-ink) !important;
+}
+
+/* Barra inferior Bento flotante */
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(10px + var(--safe-bottom)) !important;
+  width: calc(100% - 22px) !important;
+  max-width: 458px !important;
+  border-radius: 26px !important;
+  padding: 6px 8px !important;
+  min-height: 64px !important;
+  background: var(--t-dock) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-dock-shadow) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item {
+  color: var(--t-muted) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__item.is-active {
+  color: var(--t-sky) !important;
+}
+:is(html[data-uax-theme="v6-bento-modular"], .uax-preview-stage[data-uax-theme="v6-bento-modular"]) .bottom-nav__fab {
+  width: 54px !important;
+  height: 54px !important;
+  margin-top: -18px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, #0EA5E9 0%, #0D9488 100%) !important;
+  border: none !important;
+  box-shadow: 0 10px 22px rgba(14, 165, 233, 0.36), 0 0 0 4px var(--t-bg) !important;
+}

@@ -33,6 +33,7 @@ const HEADERS_BASE: Record<string, string> = {
   'Accept-Language': 'es-US,es-419;q=0.9,es;q=0.8',
   Origin: ERP_BASE_URL,
   Referer: `${ERP_BASE_URL}/`,
+  Connection: 'keep-alive',
 };
 
 export const ERP_REPORTS = {
@@ -124,6 +125,8 @@ interface HotErpSession {
 }
 
 const hotErpSessions = new Map<string, HotErpSession>();
+const erpSessionInflight = new Map<string, Promise<HotErpSession>>();
+const erpPrewarmLastAt = new Map<string, number>();
 
 export interface SurveyQuestionOption {
   id_opcion: string;
@@ -421,70 +424,88 @@ export async function pingErpSession(
 
 export async function ensureActiveErpSession(
   idUser: string,
-  options?: { forceRelogin?: boolean },
+  options?: { forceRelogin?: boolean; verifyRemote?: boolean },
 ): Promise<HotErpSession> {
   const now = Date.now();
   const hot = hotErpSessions.get(idUser);
-  if (!options?.forceRelogin && hot && now - hot.validatedAt < 6 * 60 * 1000) {
+  if (!options?.forceRelogin && hot && now - hot.validatedAt < 15 * 60 * 1000) {
     return hot;
   }
 
-  const conn = await getDecryptedConnection<{
-    cookies?: Record<string, string>;
-    cookie_header?: string;
-  }>(idUser, 'erp');
-
-  if (!conn) {
-    throw new ERPError('El estudiante no tiene conectado el ERP todavía.', 401);
+  if (!options?.forceRelogin) {
+    const pending = erpSessionInflight.get(idUser);
+    if (pending) return pending;
   }
 
-  const storedCookies = conn.conexion?.cookies || (conn.token ? { PHPSESSID: conn.token } : {});
-  const codigo = conn.platformUser || conn.codigo;
+  const work = (async (): Promise<HotErpSession> => {
+    const conn = await getDecryptedConnection<{
+      cookies?: Record<string, string>;
+      cookie_header?: string;
+    }>(idUser, 'erp');
 
-  if (!options?.forceRelogin && storedCookies.PHPSESSID) {
-    const ok = await validateErpSession(storedCookies);
-    if (ok) {
-      const session: HotErpSession = {
-        cookies: { ...COOKIES_PRE_LOGIN, ...storedCookies },
-        cookieHeader: buildErpCookieHeader(storedCookies),
-        codigo,
-        validatedAt: now,
-      };
-      hotErpSessions.set(idUser, session);
-      return session;
+    if (!conn) {
+      throw new ERPError('El estudiante no tiene conectado el ERP todavía.', 401);
+    }
+
+    const storedCookies = conn.conexion?.cookies || (conn.token ? { PHPSESSID: conn.token } : {});
+    const codigo = conn.platformUser || conn.codigo;
+
+    if (!options?.forceRelogin && storedCookies.PHPSESSID) {
+      const ok = options?.verifyRemote ? await validateErpSession(storedCookies) : true;
+      if (ok) {
+        const session: HotErpSession = {
+          cookies: { ...COOKIES_PRE_LOGIN, ...storedCookies },
+          cookieHeader: buildErpCookieHeader(storedCookies),
+          codigo,
+          validatedAt: Date.now(),
+        };
+        hotErpSessions.set(idUser, session);
+        return session;
+      }
+    }
+
+    // Relogin automático silencioso con credenciales cifradas
+    if (!conn.platformPass || !codigo) {
+      throw new ERPError(
+        'La sesión ERP expiró y no hay contraseña ERP guardada para relogin automático.',
+        401,
+      );
+    }
+
+    const fresh = await loginErp(codigo, conn.platformPass);
+    const session: HotErpSession = {
+      cookies: fresh.cookies,
+      cookieHeader: fresh.cookieHeader,
+      codigo,
+      validatedAt: Date.now(),
+    };
+    hotErpSessions.set(idUser, session);
+
+    void updateConnectionPayload({
+      idUser,
+      plataforma: 'erp',
+      tokenPlain: fresh.phpsessid,
+      conexionObj: { cookies: fresh.cookies, cookie_header: fresh.cookieHeader },
+      metadataPatch: {
+        auth_via: 'auto_relogin',
+        last_validated_at: new Date().toISOString(),
+      },
+      estado: 'activo',
+    }).catch(() => {});
+
+    return session;
+  })();
+
+  if (!options?.forceRelogin) {
+    erpSessionInflight.set(idUser, work);
+  }
+  try {
+    return await work;
+  } finally {
+    if (erpSessionInflight.get(idUser) === work) {
+      erpSessionInflight.delete(idUser);
     }
   }
-
-  // Relogin automático silencioso con credenciales cifradas
-  if (!conn.platformPass || !codigo) {
-    throw new ERPError(
-      'La sesión ERP expiró y no hay contraseña ERP guardada para relogin automático.',
-      401,
-    );
-  }
-
-  const fresh = await loginErp(codigo, conn.platformPass);
-  const session: HotErpSession = {
-    cookies: fresh.cookies,
-    cookieHeader: fresh.cookieHeader,
-    codigo,
-    validatedAt: Date.now(),
-  };
-  hotErpSessions.set(idUser, session);
-
-  await updateConnectionPayload({
-    idUser,
-    plataforma: 'erp',
-    tokenPlain: fresh.phpsessid,
-    conexionObj: { cookies: fresh.cookies, cookie_header: fresh.cookieHeader },
-    metadataPatch: {
-      auth_via: 'auto_relogin',
-      last_validated_at: new Date().toISOString(),
-    },
-    estado: 'activo',
-  });
-
-  return session;
 }
 
 async function erpPostXajax(
@@ -795,12 +816,11 @@ export function extractReportUrl(raw: string): string {
   throw new ERPError('El ERP no devolvió el enlace del reporte.', 502);
 }
 
-export function parseReportTables(rawHtml: string): {
+export function parseReportTables(rawHtml: string | cheerio.CheerioAPI): {
   tables: Array<{ rows: string[][] }>;
   text: string;
 } {
-  const $ = cheerio.load(rawHtml);
-  $('script, style, noscript').remove();
+  const $ = typeof rawHtml === 'string' ? cheerio.load(rawHtml) : rawHtml;
   const tables: Array<{ rows: string[][] }> = [];
 
   $('table').each((_, tbl) => {
@@ -820,13 +840,7 @@ export function parseReportTables(rawHtml: string): {
     if (rows.length >= 2) tables.push({ rows });
   });
 
-  const text = $.text()
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join('\n')
-    .slice(0, 18000);
-
+  const text = $('body').length ? cleanText($('body').text()).slice(0, 18000) : cleanText($.text()).slice(0, 18000);
   return { tables, text };
 }
 
@@ -883,8 +897,8 @@ function computeNeededAp3(
   };
 }
 
-export function parseGrades(rawHtml: string) {
-  const $ = cheerio.load(rawHtml);
+export function parseGrades(rawHtml: string | cheerio.CheerioAPI) {
+  const $ = typeof rawHtml === 'string' ? cheerio.load(rawHtml) : rawHtml;
   const seen = new Set<string>();
   const courses: Array<{
     code: string;
@@ -966,8 +980,8 @@ export function parseGrades(rawHtml: string) {
   return courses;
 }
 
-export function parseAttendance(rawHtml: string) {
-  const $ = cheerio.load(rawHtml);
+export function parseAttendance(rawHtml: string | cheerio.CheerioAPI) {
+  const $ = typeof rawHtml === 'string' ? cheerio.load(rawHtml) : rawHtml;
   const seen = new Set<string>();
   const courses: Array<{
     code: string;
@@ -1073,8 +1087,8 @@ export function parseAttendance(rawHtml: string) {
   return courses;
 }
 
-export function parseSchedule(rawHtml: string) {
-  const $ = cheerio.load(rawHtml);
+export function parseSchedule(rawHtml: string | cheerio.CheerioAPI) {
+  const $ = typeof rawHtml === 'string' ? cheerio.load(rawHtml) : rawHtml;
   const table = $('table.rptdetails_horz').first();
   if (!table.length) return [];
 
@@ -1158,8 +1172,8 @@ export function parseSchedule(rawHtml: string) {
   return classes;
 }
 
-export function parseStudyPlan(rawHtml: string) {
-  const $ = cheerio.load(rawHtml);
+export function parseStudyPlan(rawHtml: string | cheerio.CheerioAPI) {
+  const $ = typeof rawHtml === 'string' ? cheerio.load(rawHtml) : rawHtml;
   const cycles: Array<{
     cycle: string;
     courses: Array<Record<string, string>>;
@@ -1300,7 +1314,7 @@ export async function discoverErpProfile(
 ): Promise<{ session: HotErpSession; profile: ErpDiscoveredProfile }> {
   const { value } = await globalCache.getOrFetch(
     `erp:profile:${idUser}`,
-    10 * 60 * 1000,
+    30 * 60 * 1000,
     async () => {
       let session = await ensureActiveErpSession(idUser);
 
@@ -1325,11 +1339,11 @@ export async function discoverErpProfile(
 
       return { session, profile };
     },
-    { forceRefresh, staleWhileRevalidateMs: 15 * 60 * 1000 },
+    { forceRefresh, staleWhileRevalidateMs: 60 * 60 * 1000 },
   );
 
-  // Asegurar que la sesión devuelta esté vigente
-  const session = await ensureActiveErpSession(idUser);
+  const hot = hotErpSessions.get(idUser);
+  const session = hot || (await ensureActiveErpSession(idUser));
   return { session, profile: value.profile };
 }
 
@@ -1354,13 +1368,13 @@ export async function fetchErpReport(
   kind: ErpReportKind,
   semester?: string,
   forceRefresh = false,
+  preloadedProfile?: ErpDiscoveredProfile,
 ) {
   if (!(kind in ERP_REPORTS)) {
     throw new ERPError(`Reporte "${kind}" no soportado.`, 400);
   }
 
-  // Reutilizar el perfil en caché salvo que falte el reporte o el semestre pedido
-  let { profile } = await discoverErpProfile(idUser, false);
+  let profile = preloadedProfile || (await discoverErpProfile(idUser, false)).profile;
   const requestedSem = semester?.trim();
   if (
     !profile.reports[kind] ||
@@ -1376,10 +1390,19 @@ export async function fetchErpReport(
     );
   }
 
+  const freshTtlMs =
+    kind === 'grades'
+      ? 2 * 60 * 1000
+      : kind === 'attendance'
+        ? 3 * 60 * 1000
+        : 15 * 60 * 1000;
+  const swrTtlMs =
+    kind === 'grades' || kind === 'attendance' ? 30 * 60 * 1000 : 60 * 60 * 1000;
+
   const cacheKey = `erp:report:${idUser}:${kind}:${targetSemester}`;
   const { value, cacheHit } = await globalCache.getOrFetch(
     cacheKey,
-    5 * 60 * 1000,
+    freshTtlMs,
     async () => {
       const [label, fnName] = ERP_REPORTS[kind];
       const onclick = profile.reports[kind];
@@ -1395,19 +1418,23 @@ export async function fetchErpReport(
         const url = extractReportUrl(xml);
         let html = await erpGetSafe(sess, url);
         assertReportNotExpired(html);
-        let { tables, text } = parseReportTables(html);
+        let $ = cheerio.load(html);
+        $('script, style, noscript').remove();
+        let { tables, text } = parseReportTables($);
         if (tables.length === 0) {
-          const nestedSrc = cheerio.load(html)('iframe[src]').first().attr('src');
+          const nestedSrc = $('iframe[src]').first().attr('src');
           if (nestedSrc) {
             html = await erpGetSafe(sess, decodeHtmlEntities(nestedSrc));
             assertReportNotExpired(html);
-            ({ tables, text } = parseReportTables(html));
+            $ = cheerio.load(html);
+            $('script, style, noscript').remove();
+            ({ tables, text } = parseReportTables($));
           }
         }
-        return { html, tables, text };
+        return { $, tables, text };
       };
 
-      let fetched: { html: string; tables: Array<{ rows: string[][] }>; text: string };
+      let fetched: { $: cheerio.CheerioAPI; tables: Array<{ rows: string[][] }>; text: string };
       try {
         fetched = await fetchInner(session);
       } catch (err) {
@@ -1430,14 +1457,14 @@ export async function fetchErpReport(
         original: `${ERP_BASE_URL}/`,
       };
 
-      if (kind === 'grades') result.courses = parseGrades(fetched.html);
-      else if (kind === 'attendance') result.courses = parseAttendance(fetched.html);
-      else if (kind === 'schedule') result.classes = parseSchedule(fetched.html);
-      else if (kind === 'study_plan') result.cycles = parseStudyPlan(fetched.html);
+      if (kind === 'grades') result.courses = parseGrades(fetched.$);
+      else if (kind === 'attendance') result.courses = parseAttendance(fetched.$);
+      else if (kind === 'schedule') result.classes = parseSchedule(fetched.$);
+      else if (kind === 'study_plan') result.cycles = parseStudyPlan(fetched.$);
 
       return result;
     },
-    { forceRefresh, staleWhileRevalidateMs: 10 * 60 * 1000 },
+    { forceRefresh, staleWhileRevalidateMs: swrTtlMs },
   );
 
   return { ...value, cacheHit };
@@ -1450,7 +1477,19 @@ export async function fetchCompleteErp(
 ) {
   const started = performance.now();
   const forceRefresh = options?.forceRefresh === true;
-  const profileInfo = await getErpProfilePublic(idUser, forceRefresh);
+  const { profile: rawProfile } = await discoverErpProfile(idUser, forceRefresh);
+  const catalog = Object.entries(ERP_REPORTS).map(([key, [label]]) => ({
+    key,
+    label,
+    available: key in rawProfile.reports,
+  }));
+  const profileInfo = {
+    data: rawProfile.data,
+    semesters: rawProfile.semesters,
+    selected_semester: rawProfile.selected_semester,
+    reports: catalog,
+    original: `${ERP_BASE_URL}/`,
+  };
   const targetSemester =
     semester?.trim() ||
     profileInfo.selected_semester ||
@@ -1473,9 +1512,9 @@ export async function fetchCompleteErp(
   const reports: Record<string, unknown> = {};
   const errors: Record<string, string> = {};
 
-  await mapConcurrent(kindsToFetch, 4, async (kind) => {
+  await mapConcurrent(kindsToFetch, 6, async (kind) => {
     try {
-      reports[kind] = await fetchErpReport(idUser, kind, targetSemester, forceRefresh);
+      reports[kind] = await fetchErpReport(idUser, kind, targetSemester, forceRefresh, rawProfile);
     } catch (err) {
       errors[kind] = err instanceof Error ? err.message : String(err);
     }
@@ -1489,6 +1528,28 @@ export async function fetchCompleteErp(
     complete: Object.keys(errors).length === 0,
     duration_ms: Math.round(performance.now() - started),
   };
+}
+
+export function prewarmUserErp(idUser: string): void {
+  const now = Date.now();
+  const prev = erpPrewarmLastAt.get(idUser) ?? 0;
+  if (now - prev < 3 * 60 * 1000) return;
+  erpPrewarmLastAt.set(idUser, now);
+
+  void (async () => {
+    try {
+      const { profile } = await discoverErpProfile(idUser, false);
+      const sem = profile.selected_semester || profile.semesters[0] || '';
+      const warmKinds: ErpReportKind[] = ['schedule', 'grades', 'attendance', 'study_plan'];
+      await Promise.allSettled(
+        warmKinds
+          .filter((k) => k in profile.reports)
+          .map((k) => fetchErpReport(idUser, k, sem, false, profile)),
+      );
+    } catch {
+      // No propagar errores de precarga en segundo plano
+    }
+  })();
 }
 
 export function invalidateErpCache(idUser: string): void {

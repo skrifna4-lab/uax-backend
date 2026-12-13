@@ -19,6 +19,10 @@ export interface UaxUserRow {
   identidad_verificada: boolean;
   voice_model_id: string;
   thinking_style: string;
+  voice_enabled: boolean;
+  voice_notifications_enabled: boolean;
+  theme_id: string;
+  theme_mode: string;
   ultimo_acceso_at: string;
   created_at: string;
   updated_at: string;
@@ -75,7 +79,24 @@ export interface UpsertUserInfoInput {
   datos_extra?: Record<string, unknown>;
 }
 
-const USER_SELECT = `id, codigo, activo, etapa_registro, identidad_verificada, voice_model_id, thinking_style, ultimo_acceso_at, created_at, updated_at`;
+const USER_SELECT = `id, codigo, activo, etapa_registro, identidad_verificada, voice_model_id, thinking_style, voice_enabled, voice_notifications_enabled, theme_id, theme_mode, ultimo_acceso_at, created_at, updated_at`;
+
+let prefsSchemaEnsured = false;
+export async function ensureUserPrefsSchema(): Promise<void> {
+  if (prefsSchemaEnsured) return;
+  try {
+    await query(
+      `ALTER TABLE uax.users
+         ADD COLUMN IF NOT EXISTS voice_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+         ADD COLUMN IF NOT EXISTS voice_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+         ADD COLUMN IF NOT EXISTS theme_id TEXT NOT NULL DEFAULT 'default',
+         ADD COLUMN IF NOT EXISTS theme_mode TEXT NOT NULL DEFAULT 'dark'`,
+    );
+    prefsSchemaEnsured = true;
+  } catch {
+    // Se reintenta en la siguiente invocación si DB aún no está lista
+  }
+}
 
 const userIdToCodigo = new Map<string, string>();
 
@@ -102,21 +123,39 @@ function emptyToNull(val?: string | null): string | null {
 export async function upsertUser(
   codigo: string,
   passPlain: string,
-  prefs?: { voiceModelId?: string; thinkingStyle?: string },
+  prefs?: {
+    voiceModelId?: string;
+    thinkingStyle?: string;
+    voiceEnabled?: boolean;
+    voiceNotificationsEnabled?: boolean;
+    themeId?: string;
+    themeMode?: string;
+  },
 ): Promise<UaxUserRow> {
+  await ensureUserPrefsSchema();
   const normCodigo = normalizeCodigo(codigo);
   const encryptedPass = encryptText(passPlain);
-  const voice = prefs?.voiceModelId?.trim() || 'kumanta';
+  const rawVoice = prefs?.voiceModelId?.trim().toLowerCase();
+  const isDisabledVoiceAlias = rawVoice === 'none' || rawVoice === 'off' || rawVoice === 'disabled';
+  const voice = !isDisabledVoiceAlias && rawVoice ? rawVoice : 'kumanta';
   const style = prefs?.thinkingStyle?.trim() || 'analitico';
+  const voiceEnabled = prefs?.voiceEnabled ?? (isDisabledVoiceAlias ? false : true);
+  const voiceNotificationsEnabled = prefs?.voiceNotificationsEnabled ?? true;
+  const themeId = prefs?.themeId?.trim() || 'default';
+  const themeMode = prefs?.themeMode?.trim() === 'light' ? 'light' : 'dark';
 
   const { rows } = await query<UaxUserRow>(
-    `INSERT INTO uax.users (codigo, pass, voice_model_id, thinking_style, ultimo_acceso_at)
-     VALUES ($1, $2, $3, $4, NOW())
+    `INSERT INTO uax.users (codigo, pass, voice_model_id, thinking_style, voice_enabled, voice_notifications_enabled, theme_id, theme_mode, ultimo_acceso_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
      ON CONFLICT (codigo) DO UPDATE
        SET pass = EXCLUDED.pass,
            activo = TRUE,
-           voice_model_id = COALESCE($5, uax.users.voice_model_id),
-           thinking_style = COALESCE($6, uax.users.thinking_style),
+           voice_model_id = COALESCE($9, uax.users.voice_model_id),
+           thinking_style = COALESCE($10, uax.users.thinking_style),
+           voice_enabled = COALESCE($11, uax.users.voice_enabled),
+           voice_notifications_enabled = COALESCE($12, uax.users.voice_notifications_enabled),
+           theme_id = COALESCE($13, uax.users.theme_id),
+           theme_mode = COALESCE($14, uax.users.theme_mode),
            ultimo_acceso_at = NOW(),
            updated_at = NOW()
      RETURNING ${USER_SELECT}`,
@@ -125,8 +164,16 @@ export async function upsertUser(
       encryptedPass,
       voice,
       style,
-      prefs?.voiceModelId?.trim() || null,
+      voiceEnabled,
+      voiceNotificationsEnabled,
+      themeId,
+      themeMode,
+      !isDisabledVoiceAlias && rawVoice ? rawVoice : null,
       prefs?.thinkingStyle?.trim() || null,
+      prefs?.voiceEnabled !== undefined ? prefs.voiceEnabled : isDisabledVoiceAlias ? false : null,
+      prefs?.voiceNotificationsEnabled ?? null,
+      prefs?.themeId?.trim() || null,
+      prefs?.themeMode?.trim() ? (prefs.themeMode.trim() === 'light' ? 'light' : 'dark') : null,
     ],
   );
   const created = rows[0]!;
@@ -198,15 +245,42 @@ export async function findUserByCodigoOrName(params: {
 
 export async function updateUserPreferences(
   idUser: string,
-  prefs: { voiceModelId?: string; thinkingStyle?: string },
+  prefs: {
+    voiceModelId?: string;
+    thinkingStyle?: string;
+    voiceEnabled?: boolean;
+    voiceNotificationsEnabled?: boolean;
+    themeId?: string;
+    themeMode?: string;
+  },
 ): Promise<UaxUserRow> {
-  if (prefs.voiceModelId) {
+  await ensureUserPrefsSchema();
+  const rawVoice = prefs.voiceModelId?.trim().toLowerCase();
+  const isDisabledVoiceAlias = rawVoice === 'none' || rawVoice === 'off' || rawVoice === 'disabled';
+  const validVoiceId = !isDisabledVoiceAlias && rawVoice ? rawVoice : undefined;
+  const effectiveVoiceEnabled =
+    prefs.voiceEnabled !== undefined
+      ? prefs.voiceEnabled
+      : isDisabledVoiceAlias
+        ? false
+        : validVoiceId
+          ? true
+          : undefined;
+  const cleanThemeId = prefs.themeId?.trim() || undefined;
+  const cleanThemeMode =
+    prefs.themeMode?.trim() === 'light'
+      ? 'light'
+      : prefs.themeMode?.trim() === 'dark'
+        ? 'dark'
+        : undefined;
+
+  if (validVoiceId) {
     const check = await query<{ id: string }>(
       `SELECT id FROM uax.modelos_voz WHERE id = $1 AND activo = TRUE LIMIT 1`,
-      [prefs.voiceModelId],
+      [validVoiceId],
     );
     if (!check.rows[0]) {
-      throw new Error(`Modelo de voz "${prefs.voiceModelId}" no existe o está inactivo.`);
+      throw new Error(`Modelo de voz "${validVoiceId}" no existe o está inactivo.`);
     }
   }
 
@@ -214,11 +288,23 @@ export async function updateUserPreferences(
     `UPDATE uax.users
      SET voice_model_id = COALESCE($2, voice_model_id),
          thinking_style = COALESCE($3, thinking_style),
+         voice_enabled = COALESCE($4, voice_enabled),
+         voice_notifications_enabled = COALESCE($5, voice_notifications_enabled),
+         theme_id = COALESCE($6, theme_id),
+         theme_mode = COALESCE($7, theme_mode),
          etapa_registro = CASE WHEN etapa_registro = 3 THEN 4 ELSE etapa_registro END,
          updated_at = NOW()
      WHERE id = $1
      RETURNING ${USER_SELECT}`,
-    [idUser, prefs.voiceModelId ?? null, prefs.thinkingStyle ?? null],
+    [
+      idUser,
+      validVoiceId ?? null,
+      prefs.thinkingStyle ?? null,
+      effectiveVoiceEnabled ?? null,
+      prefs.voiceNotificationsEnabled ?? null,
+      cleanThemeId ?? null,
+      cleanThemeMode ?? null,
+    ],
   );
   if (!rows[0]) throw new Error('Usuario no encontrado.');
   globalCache.invalidatePrefix(`user:voice:${idUser}`);
@@ -540,9 +626,11 @@ export async function getUserWithConnections(
     3 * 60 * 1000,
     async () => {
       const { rows } = await query<Record<string, unknown>>(
-        `SELECT v.*, ui.plan_estudio, ui.condicion, ui.ultimo_semestre, ui.creditos,
+        `SELECT v.*, u.voice_enabled, u.voice_notifications_enabled, u.theme_id, u.theme_mode,
+                ui.plan_estudio, ui.condicion, ui.ultimo_semestre, ui.creditos,
                 ui.grupo_version, ui.modalidad, ui.semestre_seleccionado, ui.datos_extra
          FROM uax.v_usuarios_resumen v
+         JOIN uax.users u ON u.id = v.id_user
          LEFT JOIN uax.user_info ui ON ui.id_user = v.id_user
          WHERE ${isUuid ? 'v.id_user = $1' : 'v.codigo = $1'}
          LIMIT 1`,

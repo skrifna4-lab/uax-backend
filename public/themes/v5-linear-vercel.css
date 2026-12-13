@@ -1,0 +1,180 @@
+/* UAX Theme v5 — Linear × Vercel × Raycast (Modo Oscuro OLED Único) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) {
+  --t-bg: #09090B;
+  --t-s1: #111114;
+  --t-s2: #16161B;
+  --t-s3: #1E1E25;
+  --t-line: rgba(255, 255, 255, 0.08);
+  --t-ink: #FAFAFA;
+  --t-soft: #A1A1AA;
+  --t-faint: #71717A;
+  --t-indigo: #5E6AD2;
+  --t-indigo-bright: #818CF8;
+  --t-ray-red: #FF6363;
+  --t-emerald: #34D399;
+}
+
+html[data-uax-theme="v5-linear-vercel"] body,
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-shell {
+  background-color: var(--t-bg) !important;
+  background-image:
+    radial-gradient(ellipse 70% 42% at 50% 0%, rgba(94, 106, 210, 0.14), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 34px 34px, 34px 34px !important;
+  font-family: 'Inter', var(--font-sans) !important;
+  color: var(--t-ink) !important;
+}
+
+/* Header estático OLED grafito */
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header {
+  position: relative !important;
+  padding: 9px 11px !important;
+  border-radius: 14px !important;
+  background: rgba(17, 17, 20, 0.92) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__sub {
+  font-family: var(--font-mono) !important;
+  font-size: 0.66rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--t-faint) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__name {
+  color: var(--t-ink) !important;
+  font-weight: 600 !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__avatar-wrap {
+  border-radius: 12px !important;
+  background: var(--t-s3) !important;
+  border: 1px solid var(--t-line) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__avatar {
+  border-radius: 10px !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__icon-btn--live {
+  background: rgba(255, 99, 99, 0.14) !important;
+  color: var(--t-ray-red) !important;
+  border: 1px solid rgba(255, 99, 99, 0.34) !important;
+  box-shadow: none !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .app-header__icon-btn--bell {
+  background: var(--t-s2) !important;
+  color: var(--t-soft) !important;
+  border: 1px solid var(--t-line) !important;
+}
+
+/* Superficies con hairlines precisas */
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) :is(
+  .next-class-card, .urgent-banner, .activity-card, .course-card, .grade-card, .att-card, .schedule-card,
+  .mp-hero-card, .mp-card, .cfg-update-card, .cfg-moodle-card, .course-hero, .course-tabpanel,
+  .ct-gen-card, .ct-unit-card, .ct-cat-card, .act-card, .act-table-card, .uax-sheet
+) {
+  background: var(--t-s1) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  color: var(--t-ink) !important;
+  border-radius: 14px !important;
+}
+
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .next-class-card__icon {
+  background: var(--t-s2) !important;
+  border: 1px solid var(--t-line) !important;
+  color: var(--t-indigo-bright) !important;
+  border-radius: 10px !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .next-class-card__room {
+  background: var(--t-s3) !important;
+  border: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.78rem !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .urgent-banner__badge {
+  background: rgba(255, 99, 99, 0.16) !important;
+  color: var(--t-ray-red) !important;
+  border: 1px solid rgba(255, 99, 99, 0.3) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) :is(
+  .urgent-banner__btn, .task-card__cta, .cfg-upd-btn, .task-sheet__btn, .urgent-sheet__submit, .notif-sheet__cta
+) {
+  background: #FAFAFA !important;
+  color: #09090B !important;
+  border: none !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .task-card__course-pill {
+  background: rgba(94, 106, 210, 0.24) !important;
+  color: var(--t-indigo-bright) !important;
+  border: 1px solid rgba(129, 140, 248, 0.35) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) :is(
+  .section-head__title, .next-class-card__course, .urgent-banner__title, .activity-card__title, .module-head__title
+) {
+  color: var(--t-ink) !important;
+  letter-spacing: -0.02em !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) :is(
+  .next-class-card__label, .urgent-banner__due, .urgent-banner__meta, .module-head__sub
+) {
+  color: var(--t-soft) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .section-head__link {
+  color: var(--t-indigo-bright) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .panel-sync-btn,
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .module-head__back {
+  background: var(--t-s2) !important;
+  border: 1px solid var(--t-line) !important;
+  color: var(--t-soft) !important;
+}
+
+/* Carrusel de tareas */
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .task-card {
+  background: var(--t-s1) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 16px !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .task-card__scrim {
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.20) 0%, rgba(9, 9, 11, 0.72) 56%, #111114 100%) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .task-card__footer {
+  background: var(--t-s1) !important;
+  border-top: 1px solid var(--t-line) !important;
+}
+
+/* Barra inferior Vercel/Raycast flotante */
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .bottom-nav {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(10px + var(--safe-bottom)) !important;
+  width: calc(100% - 22px) !important;
+  max-width: 458px !important;
+  border-radius: 22px !important;
+  padding: 6px 8px !important;
+  min-height: 64px !important;
+  background: rgba(17, 17, 20, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .bottom-nav__item {
+  color: var(--t-faint) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .bottom-nav__item.is-active {
+  color: var(--t-ink) !important;
+}
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .bottom-nav__fab {
+  width: 54px !important;
+  height: 54px !important;
+  margin-top: -18px !important;
+  border-radius: 17px !important;
+  background: linear-gradient(155deg, #6875E8 0%, #4C56B8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 24px rgba(94, 106, 210, 0.42), 0 0 0 4px #09090B !important;
+}

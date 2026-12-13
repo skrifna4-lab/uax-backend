@@ -16,6 +16,7 @@ import { notificacionesRoutes } from './routes/notificaciones.ts';
 import { releasesApiRoutes, releasesPublicRoutes } from './routes/releases.ts';
 import { sesionesRoutes } from './routes/sesiones.ts';
 import { storageRoutes } from './routes/storage.ts';
+import { themesRoutes } from './routes/themes.ts';
 import { vocesRoutes } from './routes/voces.ts';
 import { resolveSafePublicFile } from './services/releases.service.ts';
 
@@ -77,6 +78,7 @@ function apiDiscoveryPayload() {
       apkDownload: '/apk/uax-latest.apk',
       voces: '/api/v1/voces',
       vocesPack: '/api/v1/voces/pack',
+      themes: '/api/v1/themes',
       storage: '/api/v1/storage',
       estudiantesLegacy: '/api/v1/estudiantes',
       sesionesLegacy: '/api/v1/estudiantes/:estudianteId/sesiones',
@@ -140,6 +142,7 @@ app.route('/mcp', mcpServerRoutes);
 app.route('/api/v1/notificaciones', notificacionesRoutes);
 app.route('/api/v1/releases', releasesApiRoutes);
 app.route('/api/v1/voces', vocesRoutes);
+app.route('/api/v1/themes', themesRoutes);
 app.route('/api/v1/storage', storageRoutes);
 app.route('/api/v1/estudiantes', estudiantesRoutes);
 app.route('/api/v1/estudiantes/:estudianteId/sesiones', sesionesRoutes);
