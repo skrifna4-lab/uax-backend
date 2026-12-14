@@ -9,6 +9,7 @@ import {
   stopTaskMonitorScheduler,
 } from './services/notifications.service.ts';
 import { preloadPinterestCoversCache } from './services/pinterest.service.ts';
+import { hydrateReleaseManifestFromDb } from './services/releases.service.ts';
 import { ensureUserPrefsSchema } from './services/uax-db.service.ts';
 
 const MAX_UPLOAD_BODY_BYTES = 260 * 1024 * 1024;
@@ -46,6 +47,7 @@ startKeepAliveScheduler();
 startTaskMonitorScheduler();
 void warmDbPool()
   .then(() => ensureUserPrefsSchema())
+  .then(() => hydrateReleaseManifestFromDb())
   .then(() => preloadPinterestCoversCache())
   .catch(() => {});
 

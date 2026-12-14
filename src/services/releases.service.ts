@@ -238,6 +238,78 @@ function writeManifestAtomic(manifest: ReleaseManifest): void {
   renameSync(tmp, target);
 }
 
+let releaseTableReadyPromise: Promise<void> | null = null;
+
+async function ensureReleaseManifestTable(): Promise<void> {
+  if (!releaseTableReadyPromise) {
+    releaseTableReadyPromise = query(
+      `CREATE TABLE IF NOT EXISTS uax.release_manifests (
+        key TEXT PRIMARY KEY,
+        manifest JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`,
+    )
+      .then(() => undefined)
+      .catch((err) => {
+        releaseTableReadyPromise = null;
+        throw err;
+      });
+  }
+  await releaseTableReadyPromise;
+}
+
+/**
+ * Persiste el manifiesto de release activo en PostgreSQL para sobrevivir
+ * reinicios y redespliegues en contenedores efímeros.
+ */
+export async function saveReleaseManifestToDb(manifest: ReleaseManifest): Promise<void> {
+  try {
+    await ensureReleaseManifestTable();
+    await query(
+      `INSERT INTO uax.release_manifests (key, manifest, updated_at)
+       VALUES ('latest', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE
+         SET manifest = EXCLUDED.manifest,
+             updated_at = NOW()`,
+      [JSON.stringify(manifest)],
+    );
+  } catch (err) {
+    console.warn('[releases-db]', err instanceof Error ? err.message : String(err));
+  }
+}
+
+/**
+ * Sincroniza al arranque el manifiesto en disco con PostgreSQL, priorizando
+ * el versionCode mayor (o el que incluye cdnUrl cuando empatan).
+ */
+export async function hydrateReleaseManifestFromDb(): Promise<ReleaseManifest> {
+  const diskManifest = readReleaseManifest();
+  try {
+    await ensureReleaseManifestTable();
+    const { rows } = await query<{ manifest: ReleaseManifest }>(
+      `SELECT manifest FROM uax.release_manifests WHERE key = 'latest' LIMIT 1`,
+    );
+    const dbManifest = rows[0]?.manifest;
+    if (dbManifest && typeof dbManifest === 'object' && dbManifest.version) {
+      const dbCode = Number(dbManifest.versionCode || 0);
+      const diskCode = Number(diskManifest.versionCode || 0);
+      const dbHasCdn = typeof dbManifest.cdnUrl === 'string' && dbManifest.cdnUrl.trim().length > 0;
+      const diskHasCdn = typeof diskManifest.cdnUrl === 'string' && diskManifest.cdnUrl.trim().length > 0;
+
+      if (dbCode > diskCode || (dbCode === diskCode && dbHasCdn && !diskHasCdn)) {
+        writeManifestAtomic(dbManifest);
+        return dbManifest;
+      }
+    }
+    if (diskManifest.versionCode > 0) {
+      await saveReleaseManifestToDb(diskManifest);
+    }
+  } catch (err) {
+    console.warn('[releases-db]', err instanceof Error ? err.message : String(err));
+  }
+  return diskManifest;
+}
+
 export function parseChangelogLines(raw: string): string[] {
   return raw
     .split(/\r?\n|;/)
@@ -380,6 +452,7 @@ export async function publishNewApkRelease(input: {
   };
 
   writeManifestAtomic(manifest);
+  await saveReleaseManifestToDb(manifest);
 
   const pushScheduled = input.notifyUsers === true;
   if (pushScheduled) {
@@ -401,6 +474,7 @@ export function removeHistoryEntry(versionCode: number): ReleaseManifest {
     history: (current.history || []).filter((h) => Number(h.versionCode) !== versionCode),
   };
   writeManifestAtomic(next);
+  void saveReleaseManifestToDb(next);
   return next;
 }
 

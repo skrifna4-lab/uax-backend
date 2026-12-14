@@ -744,73 +744,73 @@
 
   var releases = [
     {
-      version: 'v1.0.8',
-      build: 'Build 9',
-      date: '2026-12-08',
-      size: '8.23 MB',
+      version: 'v3.6.2',
+      build: 'Build 19',
+      date: '2026-12-09',
+      size: '9.53 MB',
       x: 78,
       y: 218,
-      badge: 'Primera Unificación',
+      badge: 'Producción VPS 1',
       notes: [
-        'Unificación de ERP UAC y Aula Virtual Moodle con tokens Bearer de 90 días',
-        'Radar de tareas con subida PDF segura y vigilancia automática ante reapertura',
-        'Banco de voces Ogg Opus 24kbps offline y caché local IndexedDB UAX_CacheDB'
+        'Migración completa al servidor de producción uax.skrifna.uk en VPS 1',
+        'Autoactualización directa y soporte de token permanente de publicación',
+        'Mejoras de velocidad y estabilidad general'
       ]
     },
     {
-      version: 'v2.0.0',
-      build: 'Build 11',
-      date: '2026-12-08',
-      size: '8.28 MB',
+      version: 'v3.7.0',
+      build: 'Build 20',
+      date: '2026-12-13',
+      size: '9.55 MB',
       x: 278,
       y: 184,
-      badge: 'Rediseño + Perfil',
+      badge: '7 Estilos + ERP Async',
       notes: [
-        'Rediseño mayor de Panel, Cursos, Curso, Actividad, Tareas, Horario y Portafolio',
-        'Estreno de Mi Perfil con avatar WebP oficial, PPAE/PSA y estado de conexiones',
-        'Vista profunda por curso con unidades desplegables, participantes y entregas adaptativas'
+        '7 estilos visuales descargables desde el servidor con vista previa en vivo',
+        'Modo claro/oscuro y fondos personalizables en estilos Glass',
+        'Opción Sin voz y notificaciones de solo texto, más backend ERP acelerado en paralelo'
       ]
     },
     {
-      version: 'v3.5.2',
-      build: 'Build 16',
-      date: '2026-12-09',
-      size: '9.52 MB',
+      version: 'v3.7.1',
+      build: 'Build 21',
+      date: '2026-12-13',
+      size: '9.55 MB',
       x: 494,
       y: 134,
-      badge: 'Blindaje Android',
+      badge: 'Cobertura Total',
       notes: [
-        'Keep-Alive deslizante 30m + 20m para eliminar el bloqueo de 6 min en Moodle',
-        'Plugins nativos Android para visor/compartición PDF y auto-actualización in-app',
-        'Blindaje nativo UaxFirebase evitando cierres al abrir en cualquier dispositivo'
+        'Liquid Glass y Glass Teto transparentes fieles al diseño original',
+        'Cobertura total de los 7 temas en Cursos, Detalle de Curso, Actividad, Horario, Perfil y Configuración',
+        'Corrección de textos blancos en modo claro, iconos y actualización automática de estilos'
       ]
     },
     {
-      version: 'v3.6.0',
-      build: 'Build 17',
-      date: '2026-12-09',
-      size: '9.53 MB',
+      version: 'v3.7.2',
+      build: 'Build 22',
+      date: '2026-12-13',
+      size: '9.55 MB',
       x: 696,
       y: 86,
-      badge: 'Push Voz + IA MCP',
+      badge: 'Glass Adaptativo',
       notes: [
-        'Notificaciones Push Firebase HTTP v1 con locución hablada en pantalla apagada',
-        'Servidor MCP Streamable HTTP privado con 9 herramientas para ChatGPT y Claude',
-        'Encuestas docentes ERP en 4 pasos y purificación automática de horarios 12h'
+        'Adaptación automática de colores por píxeles del fondo en Glass y Liquid Glass con contraste blanco/negro',
+        'Nueva barra inferior compacta pegada abajo con Cursos, Notas (libro), Inicio central, Horario y Perfil',
+        'Liquid Glass v2.2 ultra-transparente en tarjetas de IndexedDB y Tareas Recientes'
       ]
     },
     {
-      version: 'v3.6.1',
-      build: 'Build 18',
-      date: '2026-12-09',
-      size: '9.53 MB',
+      version: 'v3.7.3',
+      build: 'Build 23',
+      date: '2026-12-13',
+      size: '9.58 MB',
       x: 874,
       y: 36,
       badge: 'Versión Activa',
       notes: [
-        'Control de Asistencia reparado sin valores NaN y con barras porcentuales reales',
-        'Reporte de Notas ERP dinámico con AP1–AP3, fórmula oficial y cálculo de Meta AP3',
-        'Consultas ERP aceleradas con caché Single-Flight y experiencia móvil optimizada'
+        'Configuración rediseñada por categorías con hojas deslizables y engranaje en cabecera',
+        'Buscador de fondos Pinterest con recorte interactivo, sliders de refracción/transparencia Glass y portadas translúcidas en Tareas Recientes',
+        'Dock inferior curvo con muesca central SVG, modal automático de actualización con progreso y cero parpadeo de color entre pestañas'
       ]
     }
   ];
@@ -938,8 +938,8 @@
       .then(function (data) {
         if (!data || !data.version) return;
         var ver = String(data.version).replace(/^v/i, '');
-        var buildNum = data.versionCode != null ? data.versionCode : 18;
-        var sizeMB = data.sizeMB || '9.53';
+        var buildNum = data.versionCode != null ? data.versionCode : 23;
+        var sizeMB = data.sizeMB || '9.58';
         var relDate = data.releaseDate || '';
 
         var pillText = document.getElementById('hero-pill-text');

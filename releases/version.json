@@ -1,22 +1,70 @@
 {
-    "appName":  "UAX",
-    "packageId":  "uax.uax",
-    "version":  "3.6.2",
-    "versionCode":  19,
-    "releaseDate":  "2026-12-09",
-    "sizeBytes":  9990714,
-    "sizeMB":  "9.53",
-    "sha256":  "085af0a330686e46240e4141a7f668c0880aebf67b3f8b3d220ffce1125aebbf",
-    "apkUrl":  "https://uax.skrifna.uk/apk/uax-latest.apk",
-    "cdnUrl":  "https://github.com/skrifna4-lab/uax-releases/releases/download/v3.6.2/uax-v3.6.2.apk",
-    "changelog":  [
-                      "Migración completa al servidor de producción uax.skrifna.uk en VPS 1",
-                      "Autoactualización directa y soporte de token permanente de publicación",
-                      "Mejoras de velocidad y estabilidad general"
-                  ],
-    "history":  [
-                    {
-                        "version":  "3.6.2",
+    "appName": "UAX",
+    "packageId": "uax.uax",
+    "version": "3.7.3",
+    "versionCode": 23,
+    "releaseDate": "2026-12-13",
+    "sizeBytes": 10046422,
+    "sizeMB": "9.58",
+    "sha256": "75c9dfbb96f5fd1b31d4c6fef834cd16213092b700ed455154ac5d87b0d5d535",
+    "apkUrl": "https://uax.skrifna.uk/apk/uax-latest.apk",
+    "cdnUrl": "https://github.com/skrifna4-lab/uax-releases/releases/download/v3.7.3/uax-v3.7.3.apk",
+    "changelog": [
+        "Configuración rediseñada por categorías con hojas deslizables y engranaje en cabecera",
+        "Buscador de fondos Pinterest con recorte interactivo, sliders de refracción/transparencia Glass y portadas translúcidas en Tareas Recientes",
+        "Dock inferior curvo con muesca central SVG, modal automático de actualización con progreso y cero parpadeo de color entre pestañas"
+    ],
+    "history": [
+        {
+            "version": "3.7.3",
+            "versionCode": 23,
+            "releaseDate": "2026-12-13",
+            "sizeMB": "9.58",
+            "file": "uax-v3.7.3.apk",
+            "changelog": [
+                "Configuración rediseñada por categorías con hojas deslizables y engranaje en cabecera",
+                "Buscador de fondos Pinterest con recorte interactivo, sliders de refracción/transparencia Glass y portadas translúcidas en Tareas Recientes",
+                "Dock inferior curvo con muesca central SVG, modal automático de actualización con progreso y cero parpadeo de color entre pestañas"
+            ]
+        },
+        {
+            "version": "3.7.2",
+            "versionCode": 22,
+            "releaseDate": "2026-12-13",
+            "sizeMB": "9.55",
+            "file": "uax-v3.7.2.apk",
+            "changelog": [
+                "Adaptación automática de colores por píxeles del fondo en Glass y Liquid Glass con contraste automático blanco/negro",
+                "Nueva barra inferior compacta pegada abajo con Cursos, Notas (libro), Inicio central, Horario y Perfil",
+                "Liquid Glass v2.2 ultra-transparente en todas las vistas incluyendo tarjetas de IndexedDB y Tareas Recientes"
+            ]
+        },
+        {
+            "version": "3.7.1",
+            "versionCode": 21,
+            "releaseDate": "2026-12-13",
+            "sizeMB": "9.55",
+            "file": "uax-v3.7.1.apk",
+            "changelog": [
+                "Liquid Glass y Glass Teto transparentes fieles al diseño original",
+                "Cobertura total de los 7 temas en Cursos, Detalle de Curso, Actividad, Horario, Perfil y Configuración",
+                "Corrección de textos blancos en modo claro, iconos, barras superiores estáticas y actualización automática de estilos"
+            ]
+        },
+        {
+            "version": "3.7.0",
+            "versionCode": 20,
+            "releaseDate": "2026-12-13",
+            "sizeMB": "9.55",
+            "file": "uax-v3.7.0.apk",
+            "changelog": [
+                "7 estilos visuales descargables desde el servidor con vista previa en vivo",
+                "Modo claro/oscuro y fondos personalizables en estilos Glass",
+                "Opción Sin voz y notificaciones de solo texto en login y configuración, más backend ERP acelerado en paralelo"
+            ]
+        },
+        {
+            "version": "3.6.2",
                         "versionCode":  19,
                         "releaseDate":  "2026-12-09",
                         "sizeMB":  "9.53",
