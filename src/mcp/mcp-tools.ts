@@ -1,13 +1,18 @@
 import {
+  AulaError,
+  cancelWatch,
+  findWatchForActivity,
   getActivityPreview,
   getAulaCourses,
   getCourseGrades,
   getCourseParticipants,
   getCourseStructure,
+  listWatches,
   prepareAssignment,
   prepareRemoveAssignment,
   removeAssignment,
   scanAulaRadar,
+  stageWatch,
   submitAssignment,
 } from '../services/aula.service.ts';
 import { fetchErpReport, getErpProfilePublic } from '../services/erp.service.ts';
@@ -202,7 +207,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'submit_or_update_task',
     description:
-      'Sube archivos nuevos a una tarea en Moodle o actualiza una entrega existente (conservando archivos previos salvo los listados en remove_files o cuando replace_all=true). Acepta archivos en base64 o text_content UTF-8.',
+      'Sube archivos nuevos a una tarea en Moodle o actualiza una entrega existente (conservando archivos previos salvo los listados en remove_files o cuando replace_all=true). Si la tarea ya está vencida/cerrada en Moodle, activa automáticamente el modo de vigilancia Reopen Watcher por 12 horas para enviarlo apenas el docente la reabra, devolviendo mode="reopen_watcher" y un aviso obligatorio para informar al estudiante que podrá ver y descargar el archivo desde la app UAX. Acepta base64 o text_content UTF-8.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -403,6 +408,9 @@ export async function executeMcpTool(
         total_pending_and_selected: tasks.length,
         counts: radar.counts,
         tasks,
+        active_watches: listWatches(ctx.idUser).watches.filter(
+          (w) => w.state === 'watching' || w.state === 'submitting',
+        ),
       };
     }
 
@@ -548,6 +556,7 @@ export async function executeMcpTool(
         can_edit: Boolean(assign?.can_edit),
         can_remove: Boolean(assign?.can_remove),
         moodle_actions: assign?.moodle_actions || [],
+        active_watch: findWatchForActivity(ctx.idUser, courseId, activityId),
         original: detail.original,
       };
     }
@@ -602,7 +611,34 @@ export async function executeMcpTool(
         throw new Error('Debes indicar al menos un archivo en files[] o nombres en remove_files[].');
       }
 
-      const prep = await prepareAssignment(ctx.idUser, courseId, activityId);
+      let prep: Awaited<ReturnType<typeof prepareAssignment>>;
+      try {
+        prep = await prepareAssignment(ctx.idUser, courseId, activityId);
+      } catch (err) {
+        if (err instanceof AulaError && (err.status === 403 || err.status === 409)) {
+          if (normalizedFiles.length === 0) {
+            throw err;
+          }
+          const watch = await stageWatch(ctx.idUser, {
+            course_id: courseId,
+            activity_id: activityId,
+            files: normalizedFiles,
+            confirmed: true,
+            source: 'mcp',
+          });
+          return {
+            ok: true,
+            mode: 'reopen_watcher',
+            queued_for_watch: true,
+            assignment_expired: true,
+            notice:
+              'AVISO AL ESTUDIANTE: Esta tarea ya está vencida/cerrada en Moodle, por lo que no se pudo entregar ahora mismo. Tu archivo quedó programado en MODO DE VIGILANCIA (Reopen Watcher) durante 12 horas: el servidor comprobará automáticamente si el docente reabre la entrega y lo subirá al instante. Puedes ver el estado de espera y descargar/revisar el archivo subido por la IA directamente en la app UAX dentro de esta actividad.',
+            watch,
+          };
+        }
+        throw err;
+      }
+
       const incomingNames = new Set(normalizedFiles.map((f) => f.name));
       const effectiveRemove = replaceAll
         ? Array.from(
@@ -619,6 +655,7 @@ export async function executeMcpTool(
 
       return {
         ok: true,
+        mode: 'direct_submission',
         ...res,
       };
     }
@@ -632,12 +669,29 @@ export async function executeMcpTool(
         );
       }
 
-      const prep = await prepareRemoveAssignment(ctx.idUser, courseId, activityId);
-      const res = await removeAssignment(ctx.idUser, courseId, activityId, prep.ticket);
-      return {
-        ok: true,
-        ...res,
-      };
+      try {
+        const prep = await prepareRemoveAssignment(ctx.idUser, courseId, activityId);
+        const res = await removeAssignment(ctx.idUser, courseId, activityId, prep.ticket);
+        return {
+          ok: true,
+          mode: 'submission_removed',
+          ...res,
+        };
+      } catch (err) {
+        if (err instanceof AulaError) {
+          const active = findWatchForActivity(ctx.idUser, courseId, activityId);
+          if (active && active.state === 'watching') {
+            cancelWatch(ctx.idUser, active.id);
+            return {
+              ok: true,
+              mode: 'watch_cancelled',
+              watch_id: active.id,
+              message: 'Se canceló la vigilancia activa (Reopen Watcher) para esta tarea.',
+            };
+          }
+        }
+        throw err;
+      }
     }
 
     default:

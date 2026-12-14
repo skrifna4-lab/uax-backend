@@ -2,7 +2,7 @@ import { app } from './app.ts';
 import { env } from './config/env.ts';
 import { closeDb, warmDbPool } from './lib/db.ts';
 import { mcpStandaloneApp } from './mcp/mcp.routes.ts';
-import { clearAllWatches } from './services/aula.service.ts';
+import { clearAllWatches, hydrateWatchesFromDb } from './services/aula.service.ts';
 import { startKeepAliveScheduler, stopKeepAliveScheduler } from './services/keepalive.service.ts';
 import {
   startTaskMonitorScheduler,
@@ -48,6 +48,7 @@ startTaskMonitorScheduler();
 void warmDbPool()
   .then(() => ensureUserPrefsSchema())
   .then(() => hydrateReleaseManifestFromDb())
+  .then(() => hydrateWatchesFromDb())
   .then(() => preloadPinterestCoversCache())
   .catch(() => {});
 

@@ -20,6 +20,7 @@ import {
 import {
   classifyAssignmentState,
   computeUrgency,
+  hydrateWatchesFromDb,
   isFilenameAllowedByMoodle,
   parseAssignmentHtml,
   parseCourseStructureHtml,
@@ -869,5 +870,52 @@ describe('API Liberada de Fondos Pinterest (/api/v1/wallpapers/*)', () => {
 
     const httpProxy = await app.request('/api/v1/wallpapers/proxy?url=http://i.pinimg.com/736x/a.jpg');
     expect(httpProxy.status).toBe(400);
+  });
+});
+
+describe('Reopen Watcher Persistente, Descarga de Cola y MCP Auto-Watch', () => {
+  test('GET /api/v1/aula/watch y /watch/:id/file + hydrateWatchesFromDb + MCP description', async () => {
+    const hydrated = await hydrateWatchesFromDb();
+    expect(typeof hydrated).toBe('number');
+
+    const reg = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: TEST_USER_CODIGO, pass: 'PassTest!2026' }),
+    });
+    const regJson = (await reg.json()) as { token: string };
+
+    const watchRes = await app.request('/api/v1/aula/watch', {
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    expect(watchRes.status).toBe(200);
+    const watchJson = (await watchRes.json()) as { ok: boolean; watches: unknown[] };
+    expect(watchJson.ok).toBe(true);
+    expect(Array.isArray(watchJson.watches)).toBe(true);
+
+    const missingFileRes = await app.request('/api/v1/aula/watch/nonexistent-watch-id/file', {
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    expect(missingFileRes.status).toBe(404);
+
+    const mcpCreate = await app.request('/api/v1/mcp/connection', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    const mcpCreated = (await mcpCreate.json()) as { path: string; tools_count: number };
+    expect(mcpCreated.tools_count).toBe(9);
+
+    const listToolsRes = await app.request(mcpCreated.path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/list' }),
+    });
+    expect(listToolsRes.status).toBe(200);
+    const listToolsJson = (await listToolsRes.json()) as {
+      result: { tools: Array<{ name: string; description: string }> };
+    };
+    expect(listToolsJson.result.tools.length).toBe(9);
+    const submitTool = listToolsJson.result.tools.find((t) => t.name === 'submit_or_update_task');
+    expect(submitTool?.description).toContain('Reopen Watcher');
   });
 });

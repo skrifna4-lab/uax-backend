@@ -14,6 +14,7 @@ import {
   getCourseParticipants,
   getCourseStructure,
   getCourseOverview,
+  getWatchFile,
   invalidateAulaCache,
   listWatches,
   pingAulaWebSession,
@@ -58,6 +59,7 @@ const watchStageSchema = z.object({
       z.object({
         name: z.string().min(1),
         data: z.string().min(1),
+        mime: z.string().optional(),
       }),
     )
     .min(1)
@@ -218,6 +220,25 @@ aulaRoutes.delete('/watch/:watchId', (c) => {
   const { idUser } = c.get('authUser');
   const res = cancelWatch(idUser, c.req.param('watchId'));
   return c.json(res);
+});
+
+aulaRoutes.get('/watch/:watchId/file', async (c) => {
+  const { idUser } = c.get('authUser');
+  const watchId = c.req.param('watchId');
+  const name = c.req.query('name') || undefined;
+  const rawIdx = c.req.query('index');
+  const index = rawIdx !== undefined && rawIdx !== '' ? Number(rawIdx) : undefined;
+  const file = await getWatchFile(idUser, watchId, name, index);
+  const safeName = file.filename.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 160) || 'archivo';
+  return new Response(new Uint8Array(file.bytes), {
+    status: 200,
+    headers: {
+      'Content-Type': file.contentType,
+      'Content-Disposition': `attachment; filename="${safeName}"`,
+      'Content-Length': String(file.bytes.byteLength),
+      'Cache-Control': 'no-store',
+    },
+  });
 });
 
 aulaRoutes.get('/general', async (c) => {

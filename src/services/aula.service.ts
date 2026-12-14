@@ -3,6 +3,8 @@ import * as cheerio from 'cheerio';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 import { globalCache } from '../lib/cache.ts';
+import { decryptJson, encryptJson } from '../lib/crypto.ts';
+import { query } from '../lib/db.ts';
 import { CookieJar, mapConcurrent } from '../lib/http-pool.ts';
 import { normalizeNameKey } from '../lib/identity.ts';
 import {
@@ -10,6 +12,7 @@ import {
   purifyCourseName,
   purifyTeacherName,
 } from '../lib/purify.ts';
+import { sendPushToUser } from './notifications.service.ts';
 import {
   getDecryptedConnection,
   getUserWithConnections,
@@ -192,6 +195,13 @@ interface RemoveTicket {
   form?: Record<string, string>;
 }
 
+export interface WatchQueuedFile {
+  name: string;
+  data: string;
+  mime?: string;
+  size_bytes?: number;
+}
+
 export interface WatchEntry {
   id: string;
   idUser: string;
@@ -200,8 +210,9 @@ export interface WatchEntry {
   course: string;
   title: string;
   url: string;
+  source: 'app' | 'mcp';
   file_names: string[];
-  files: Array<{ name: string; data: string }>;
+  files: WatchQueuedFile[];
   state:
     | 'watching'
     | 'submitting'
@@ -4322,6 +4333,201 @@ export async function removeAssignment(
 // ============================================================
 // Reopen Watcher (monitoreo automático si reabren tarea cerrada)
 // ============================================================
+let watchTableReadyPromise: Promise<void> | null = null;
+
+async function ensureReopenWatchesTable(): Promise<void> {
+  if (!watchTableReadyPromise) {
+    watchTableReadyPromise = (async () => {
+      await query(
+        `CREATE TABLE IF NOT EXISTS uax.reopen_watches (
+          id TEXT PRIMARY KEY,
+          id_user UUID NOT NULL REFERENCES uax.users(id) ON DELETE CASCADE,
+          course_id INTEGER NOT NULL,
+          activity_id INTEGER NOT NULL,
+          course TEXT NOT NULL DEFAULT '',
+          title TEXT NOT NULL DEFAULT '',
+          url TEXT NOT NULL,
+          source TEXT NOT NULL DEFAULT 'app',
+          file_names JSONB NOT NULL DEFAULT '[]'::jsonb,
+          files_enc TEXT NOT NULL DEFAULT '',
+          state TEXT NOT NULL DEFAULT 'watching',
+          message TEXT NOT NULL DEFAULT '',
+          created_at BIGINT NOT NULL,
+          expires_at BIGINT NOT NULL,
+          last_checked_at BIGINT NOT NULL,
+          checks INTEGER NOT NULL DEFAULT 0,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`,
+      );
+      await query(
+        `CREATE INDEX IF NOT EXISTS idx_reopen_watches_user ON uax.reopen_watches (id_user, created_at DESC)`,
+      );
+    })().catch((err) => {
+      watchTableReadyPromise = null;
+      throw err;
+    });
+  }
+  await watchTableReadyPromise;
+}
+
+async function saveWatchToDb(entry: WatchEntry): Promise<void> {
+  try {
+    await ensureReopenWatchesTable();
+    const filesEnc = entry.files && entry.files.length > 0 ? encryptJson(entry.files) : '';
+    await query(
+      `INSERT INTO uax.reopen_watches (
+        id, id_user, course_id, activity_id, course, title, url, source,
+        file_names, files_enc, state, message, created_at, expires_at, last_checked_at, checks, updated_at
+      ) VALUES (
+        $1, $2::uuid, $3, $4, $5, $6, $7, $8,
+        $9::jsonb, $10, $11, $12, $13, $14, $15, $16, NOW()
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        course = EXCLUDED.course,
+        title = EXCLUDED.title,
+        url = EXCLUDED.url,
+        source = EXCLUDED.source,
+        file_names = EXCLUDED.file_names,
+        files_enc = EXCLUDED.files_enc,
+        state = EXCLUDED.state,
+        message = EXCLUDED.message,
+        expires_at = EXCLUDED.expires_at,
+        last_checked_at = EXCLUDED.last_checked_at,
+        checks = EXCLUDED.checks,
+        updated_at = NOW()`,
+      [
+        entry.id,
+        entry.idUser,
+        entry.course_id,
+        entry.activity_id,
+        entry.course,
+        entry.title,
+        entry.url,
+        entry.source || 'app',
+        JSON.stringify(entry.file_names || []),
+        filesEnc,
+        entry.state,
+        entry.message,
+        entry.created_at,
+        entry.expires_at,
+        entry.last_checked_at,
+        entry.checks,
+      ],
+    );
+  } catch (err) {
+    console.warn('[watch-db]', err instanceof Error ? err.message : String(err));
+  }
+}
+
+export async function hydrateWatchesFromDb(): Promise<number> {
+  try {
+    await ensureReopenWatchesTable();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const cutoffSec = nowSec - 7 * 86_400;
+    const { rows } = await query<{
+      id: string;
+      id_user: string;
+      course_id: number;
+      activity_id: number;
+      course: string;
+      title: string;
+      url: string;
+      source: string;
+      file_names: string[] | string;
+      files_enc: string;
+      state: WatchEntry['state'];
+      message: string;
+      created_at: string | number;
+      expires_at: string | number;
+      last_checked_at: string | number;
+      checks: number;
+    }>(
+      `SELECT id, id_user::text AS id_user, course_id, activity_id, course, title, url, source,
+              file_names, files_enc, state, message, created_at, expires_at, last_checked_at, checks
+       FROM uax.reopen_watches
+       WHERE state IN ('watching', 'submitting') OR created_at >= $1
+       ORDER BY created_at DESC`,
+      [cutoffSec],
+    );
+
+    let resumed = 0;
+    for (const r of rows) {
+      const existing = watchStore.get(r.id);
+      if (existing) {
+        if (existing.state === 'watching' && !existing.timer) {
+          scheduleNextWatchTick(existing);
+          resumed++;
+        }
+        continue;
+      }
+
+      let parsedNames: string[] = [];
+      if (Array.isArray(r.file_names)) {
+        parsedNames = r.file_names.map(String);
+      } else if (typeof r.file_names === 'string') {
+        try {
+          const arr = JSON.parse(r.file_names);
+          if (Array.isArray(arr)) parsedNames = arr.map(String);
+        } catch {}
+      }
+
+      let decryptedFiles: WatchQueuedFile[] = [];
+      if (r.files_enc) {
+        try {
+          const dec = decryptJson<WatchQueuedFile[]>(r.files_enc);
+          if (Array.isArray(dec)) decryptedFiles = dec;
+        } catch {
+          decryptedFiles = [];
+        }
+      }
+
+      const expiresAt = Number(r.expires_at || 0);
+      let state = r.state;
+      let message = r.message || '';
+
+      if ((state === 'watching' || state === 'submitting') && expiresAt <= nowSec) {
+        state = 'expired';
+        message = 'Vencieron las 12 horas de vigilancia.';
+        decryptedFiles = [];
+      } else if (state === 'submitting') {
+        state = 'watching';
+        message = 'Reanudando vigilancia tras reinicio del servidor.';
+      }
+
+      const entry: WatchEntry = {
+        id: r.id,
+        idUser: r.id_user,
+        course_id: Number(r.course_id),
+        activity_id: Number(r.activity_id),
+        course: r.course || '',
+        title: r.title || '',
+        url: r.url,
+        source: r.source === 'mcp' ? 'mcp' : 'app',
+        file_names: parsedNames,
+        files: decryptedFiles,
+        state,
+        message,
+        created_at: Number(r.created_at || nowSec),
+        expires_at: expiresAt,
+        last_checked_at: Number(r.last_checked_at || nowSec),
+        checks: Number(r.checks || 0),
+      };
+
+      watchStore.set(entry.id, entry);
+      if (entry.state === 'expired' && r.state !== 'expired') {
+        void saveWatchToDb(entry);
+      } else if (entry.state === 'watching') {
+        scheduleNextWatchTick(entry);
+        resumed++;
+      }
+    }
+    return resumed;
+  } catch (err) {
+    console.warn('[watch-db]', err instanceof Error ? err.message : String(err));
+    return 0;
+  }
+}
+
 function sanitizeWatchPublic(w: WatchEntry) {
   return {
     id: w.id,
@@ -4330,7 +4536,17 @@ function sanitizeWatchPublic(w: WatchEntry) {
     course: w.course,
     title: w.title,
     url: w.url,
+    source: w.source || 'app',
     file_names: w.file_names,
+    files: (w.files || []).map((f) => ({
+      name: f.name,
+      size_bytes:
+        typeof f.size_bytes === 'number'
+          ? f.size_bytes
+          : Buffer.from(f.data || '', 'base64').byteLength,
+      mime: f.mime || guessMimeType(f.name),
+    })),
+    can_download: (w.files || []).length > 0,
     state: w.state,
     message: w.message,
     created_at: w.created_at,
@@ -4343,8 +4559,126 @@ function sanitizeWatchPublic(w: WatchEntry) {
 export function listWatches(idUser: string) {
   const list = Array.from(watchStore.values())
     .filter((w) => w.idUser === idUser)
+    .sort((a, b) => b.created_at - a.created_at)
     .map(sanitizeWatchPublic);
   return { watches: list, interval_seconds: WATCH_INTERVAL_MS / 1000 };
+}
+
+export function findWatchForActivity(
+  idUser: string,
+  courseId: number,
+  activityId: number,
+) {
+  const matches = Array.from(watchStore.values())
+    .filter(
+      (w) =>
+        w.idUser === idUser &&
+        Number(w.course_id) === Number(courseId) &&
+        Number(w.activity_id) === Number(activityId),
+    )
+    .sort((a, b) => b.created_at - a.created_at);
+  const active = matches.find((w) => w.state === 'watching' || w.state === 'submitting');
+  const chosen = active || matches[0];
+  return chosen ? sanitizeWatchPublic(chosen) : null;
+}
+
+export async function getWatchFile(
+  idUser: string,
+  watchId: string,
+  fileName?: string,
+  fileIndex?: number,
+): Promise<{ filename: string; contentType: string; bytes: Buffer }> {
+  let entry = watchStore.get(watchId);
+  if (!entry) {
+    try {
+      await ensureReopenWatchesTable();
+      const { rows } = await query<{
+        id: string;
+        id_user: string;
+        course_id: number;
+        activity_id: number;
+        course: string;
+        title: string;
+        url: string;
+        source: string;
+        file_names: string[] | string;
+        files_enc: string;
+        state: WatchEntry['state'];
+        message: string;
+        created_at: string | number;
+        expires_at: string | number;
+        last_checked_at: string | number;
+        checks: number;
+      }>(
+        `SELECT id, id_user::text AS id_user, course_id, activity_id, course, title, url, source,
+                file_names, files_enc, state, message, created_at, expires_at, last_checked_at, checks
+         FROM uax.reopen_watches
+         WHERE id = $1 AND id_user = $2::uuid
+         LIMIT 1`,
+        [watchId, idUser],
+      );
+      const r = rows[0];
+      if (r && r.files_enc) {
+        const dec = decryptJson<WatchQueuedFile[]>(r.files_enc);
+        if (Array.isArray(dec) && dec.length > 0) {
+          entry = {
+            id: r.id,
+            idUser: r.id_user,
+            course_id: Number(r.course_id),
+            activity_id: Number(r.activity_id),
+            course: r.course || '',
+            title: r.title || '',
+            url: r.url,
+            source: r.source === 'mcp' ? 'mcp' : 'app',
+            file_names: Array.isArray(r.file_names) ? r.file_names.map(String) : dec.map((f) => f.name),
+            files: dec,
+            state: r.state,
+            message: r.message || '',
+            created_at: Number(r.created_at || 0),
+            expires_at: Number(r.expires_at || 0),
+            last_checked_at: Number(r.last_checked_at || 0),
+            checks: Number(r.checks || 0),
+          };
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!entry || entry.idUser !== idUser) {
+    throw new AulaError('Vigilancia no encontrada.', 404);
+  }
+  if (!entry.files || entry.files.length === 0) {
+    throw new AulaError('Los archivos de esta vigilancia ya fueron entregados o limpiados.', 404);
+  }
+
+  let target: WatchQueuedFile | undefined;
+  const cleanName = (fileName || '').trim().toLowerCase();
+  if (cleanName) {
+    target = entry.files.find((f) => f.name.trim().toLowerCase() === cleanName);
+  }
+  if (!target) {
+    const idx =
+      typeof fileIndex === 'number' && Number.isFinite(fileIndex) && fileIndex >= 0
+        ? Math.trunc(fileIndex)
+        : 0;
+    target = entry.files[idx] || entry.files[0];
+  }
+  if (!target) {
+    throw new AulaError('Archivo en cola no encontrado.', 404);
+  }
+
+  const bytes = Buffer.from(target.data || '', 'base64');
+  if (bytes.byteLength <= 0) {
+    throw new AulaError('El archivo en cola está vacío.', 404);
+  }
+
+  return {
+    filename: target.name,
+    contentType: target.mime || guessMimeType(target.name),
+    bytes,
+  };
 }
 
 export function hasActiveWatchesForUser(idUser: string): boolean {
@@ -4380,42 +4714,169 @@ export async function stageWatch(
   params: {
     course_id: number;
     activity_id: number;
-    files: Array<{ name: string; data: string }>;
+    files: Array<{ name: string; data: string; mime?: string }>;
     confirmed: boolean;
+    source?: 'app' | 'mcp';
+    skipStatusCheck?: boolean;
   },
 ) {
   if (params.confirmed !== true) {
-    throw new AulaError('Debes autorizar expresamente el envío automático del PDF.', 403);
+    throw new AulaError('Debes autorizar expresamente el envío automático del archivo.', 403);
   }
-  const activeCount = Array.from(watchStore.values()).filter(
-    (w) => w.idUser === idUser && (w.state === 'watching' || w.state === 'submitting'),
+
+  const sameActivityActives = Array.from(watchStore.values()).filter(
+    (w) =>
+      w.idUser === idUser &&
+      Number(w.course_id) === Number(params.course_id) &&
+      Number(w.activity_id) === Number(params.activity_id) &&
+      (w.state === 'watching' || w.state === 'submitting'),
+  );
+
+  for (const prevWatch of sameActivityActives) {
+    if (prevWatch.state === 'submitting') {
+      throw new AulaError('Entrega automática en curso; espera unos segundos.', 409);
+    }
+  }
+
+  const otherActiveCount = Array.from(watchStore.values()).filter(
+    (w) =>
+      w.idUser === idUser &&
+      (w.state === 'watching' || w.state === 'submitting') &&
+      !(
+        Number(w.course_id) === Number(params.course_id) &&
+        Number(w.activity_id) === Number(params.activity_id)
+      ),
   ).length;
-  if (activeCount >= MAX_WATCHES_PER_USER) {
+  if (otherActiveCount >= MAX_WATCHES_PER_USER) {
     throw new AulaError('Máximo 3 tareas vigiladas simultáneamente.', 429);
   }
 
   const lastScan = lastRadarByUser.get(idUser);
-  const row = lastScan?.itemsByCmid.get(params.activity_id);
-  if (!row || Number(row.course_id) !== params.course_id || row.state !== 'closed_overdue') {
-    throw new AulaError(
-      'Actualiza el radar: la tarea debe figurar como vencida/cerrada sin entrega.',
-      409,
-    );
-  }
+  const cachedRow = lastScan?.itemsByCmid.get(params.activity_id);
+  let courseTitle = String(cachedRow?.course || '');
+  let activityTitle = String(cachedRow?.title || '');
+  let activityUrl = String(
+    cachedRow?.url || `${AULA_BASE_URL}/mod/assign/view.php?id=${params.activity_id}`,
+  );
+  let allowedFiletypes = '';
+  let maxFilesAllowed = MAX_SUBMISSION_FILES;
 
-  if (!Array.isArray(params.files) || params.files.length < 1 || params.files.length > MAX_SUBMISSION_FILES) {
-    throw new AulaError('Selecciona entre 1 y 5 archivos PDF válidos.', 400);
-  }
-
-  for (const f of params.files) {
-    const buf = Buffer.from(f.data || '', 'base64');
-    if (
-      !f.name.toLowerCase().endsWith('.pdf') ||
-      buf.subarray(0, 5).toString('ascii') !== '%PDF-' ||
-      buf.byteLength > MAX_SUBMISSION_FILE
-    ) {
-      throw new AulaError(`Archivo ${f.name} no es un PDF válido de hasta 10 MB.`, 400);
+  if (!params.skipStatusCheck) {
+    if (cachedRow && Number(cachedRow.course_id) === params.course_id) {
+      if (cachedRow.state === 'submitted') {
+        throw new AulaError('Esta tarea ya figura como enviada en Moodle.', 409);
+      }
+      if (cachedRow.state === 'ready') {
+        throw new AulaError(
+          'La entrega está habilitada ahora mismo; puedes subir el archivo directamente sin usar vigilancia.',
+          409,
+        );
+      }
     }
+
+    let wsFound: Awaited<ReturnType<typeof findWsAssignAndStatus>> = null;
+    try {
+      wsFound = await findWsAssignAndStatus(idUser, params.course_id, params.activity_id);
+    } catch (err) {
+      if (err instanceof AulaError && err.status === 401) throw err;
+      wsFound = null;
+    }
+
+    if (wsFound) {
+      const lastattempt = wsFound.st?.lastattempt || {};
+      const locked = Boolean(lastattempt.locked);
+      const canedit = Boolean(lastattempt.canedit);
+      const cansubmit = Boolean(lastattempt.cansubmit);
+      const subStatus = String(
+        lastattempt.submission?.status || lastattempt.teamsubmission?.status || '',
+      ).toLowerCase();
+
+      if (subStatus === 'submitted') {
+        throw new AulaError('Esta tarea ya fue entregada para calificar en Moodle.', 409);
+      }
+      if (!locked && (canedit || cansubmit)) {
+        throw new AulaError(
+          'Moodle tiene la entrega habilitada en este momento; súbela directamente.',
+          409,
+        );
+      }
+
+      const cfg = extractAssignConfigs(wsFound.assignObj);
+      allowedFiletypes = cfg.filetypes;
+      if (cfg.maxfiles > 0) {
+        maxFilesAllowed = Math.min(MAX_SUBMISSION_FILES, cfg.maxfiles);
+      }
+      if (!activityTitle && wsFound.assignObj?.name) {
+        activityTitle = cleanText(String(wsFound.assignObj.name));
+      }
+      if (!courseTitle) {
+        const coursesRes = await getAulaCourses(idUser).catch(() => null);
+        const cMatch = coursesRes?.courses?.find((c) => Number(c.id) === params.course_id);
+        if (cMatch?.name) courseTitle = cMatch.name;
+      }
+    } else if (!cachedRow || Number(cachedRow.course_id) !== params.course_id) {
+      const preview = await getActivityPreview(idUser, params.course_id, params.activity_id, true);
+      if (preview.type !== 'assign') {
+        throw new AulaError('Solo se puede activar vigilancia sobre actividades de tipo Tarea.', 400);
+      }
+      activityTitle = activityTitle || preview.title;
+      activityUrl = preview.original || activityUrl;
+      const assign = (preview as any).assignment;
+      const statusText = String(
+        assign?.submission?.find((r: any) => /estado de la entrega|submission status/i.test(r.label))?.value || '',
+      ).toLowerCase();
+      if (statusText.includes('enviado para calificar') || statusText.includes('submitted for grading')) {
+        throw new AulaError('Esta tarea ya fue entregada para calificar en Moodle.', 409);
+      }
+      if (assign?.can_edit) {
+        throw new AulaError(
+          'Moodle tiene la entrega habilitada en este momento; súbela directamente.',
+          409,
+        );
+      }
+      allowedFiletypes = String(assign?.filetypes || '');
+      if (typeof assign?.maxfiles === 'number' && assign.maxfiles > 0) {
+        maxFilesAllowed = Math.min(MAX_SUBMISSION_FILES, assign.maxfiles);
+      }
+    }
+  }
+
+  if (!Array.isArray(params.files) || params.files.length < 1 || params.files.length > maxFilesAllowed) {
+    throw new AulaError(`Selecciona entre 1 y ${maxFilesAllowed} archivo(s) válido(s).`, 400);
+  }
+
+  const normalizedFiles: WatchQueuedFile[] = [];
+  for (const f of params.files) {
+    const cleanName = String(f.name || '').trim();
+    if (!isFilenameAllowedByMoodle(cleanName, allowedFiletypes)) {
+      throw new AulaError(
+        `El archivo "${cleanName}" no está permitido por Moodle (${allowedFiletypes || 'extensión restringida'}).`,
+        400,
+      );
+    }
+    const cleanB64 = String(f.data || '').replace(/^data:[^;]+;base64,/, '').trim();
+    const buf = Buffer.from(cleanB64, 'base64');
+    if (buf.byteLength <= 0 || buf.byteLength > MAX_SUBMISSION_FILE) {
+      throw new AulaError(`El archivo "${cleanName}" debe pesar entre 1 byte y 10 MB.`, 400);
+    }
+    if (cleanName.toLowerCase().endsWith('.pdf') && buf.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      throw new AulaError(`Archivo ${cleanName} no tiene cabecera PDF válida (%PDF-).`, 400);
+    }
+    normalizedFiles.push({
+      name: cleanName,
+      data: cleanB64,
+      mime: f.mime || guessMimeType(cleanName),
+      size_bytes: buf.byteLength,
+    });
+  }
+
+  for (const prevWatch of sameActivityActives) {
+    if (prevWatch.timer) clearTimeout(prevWatch.timer);
+    prevWatch.state = 'cancelled';
+    prevWatch.files = [];
+    prevWatch.message = 'Reemplazada por un archivo nuevo en cola.';
+    watchStore.delete(prevWatch.id);
+    void saveWatchToDb(prevWatch);
   }
 
   const id = randomBytes(16).toString('base64url');
@@ -4425,13 +4886,14 @@ export async function stageWatch(
     idUser,
     course_id: params.course_id,
     activity_id: params.activity_id,
-    course: String(row.course || ''),
-    title: String(row.title || ''),
-    url: String(row.url || `${AULA_BASE_URL}/mod/assign/view.php?id=${params.activity_id}`),
-    file_names: params.files.map((f) => f.name),
-    files: params.files,
+    course: courseTitle,
+    title: activityTitle || `Tarea #${params.activity_id}`,
+    url: activityUrl,
+    source: params.source === 'mcp' ? 'mcp' : 'app',
+    file_names: normalizedFiles.map((f) => f.name),
+    files: normalizedFiles,
     state: 'watching',
-    message: 'Esperando que Moodle habilite Agregar entrega.',
+    message: 'Vigilancia activa · Esperando que Moodle habilite Agregar entrega.',
     created_at: nowSec,
     expires_at: nowSec + WATCH_TTL_MS / 1000,
     last_checked_at: nowSec,
@@ -4439,8 +4901,51 @@ export async function stageWatch(
   };
 
   watchStore.set(id, entry);
+  await saveWatchToDb(entry);
   scheduleNextWatchTick(entry);
   return sanitizeWatchPublic(entry);
+}
+
+async function executeWatchAutoSubmit(entry: WatchEntry): Promise<void> {
+  entry.state = 'submitting';
+  entry.message = 'Moodle habilitó la entrega; subiendo archivo...';
+  void saveWatchToDb(entry);
+
+  const prepared = await prepareAssignment(entry.idUser, entry.course_id, entry.activity_id);
+  if (prepared.filecount > 0) {
+    entry.state = 'review';
+    entry.message = 'El borrador ya contenía archivos; revisa manualmente.';
+    entry.files = [];
+    void saveWatchToDb(entry);
+    return;
+  }
+
+  const submitted = await submitAssignment(
+    entry.idUser,
+    entry.course_id,
+    entry.activity_id,
+    prepared.ticket,
+    entry.files,
+  );
+  entry.state = submitted.verified ? 'sent' : 'review';
+  entry.message = submitted.verified
+    ? 'Moodle confirmó la entrega automática del archivo.'
+    : 'Se guardó la entrega, pero requiere verificación visual.';
+  entry.files = [];
+  invalidateAulaCache(entry.idUser);
+  void saveWatchToDb(entry);
+
+  if (submitted.verified) {
+    void sendPushToUser(entry.idUser, {
+      tipo: 'task_update',
+      title: 'Entrega automática enviada ✓',
+      body: `${entry.title || 'Tu tarea'} fue subida automáticamente al reabrirse.`,
+      courseId: entry.course_id,
+      cmid: entry.activity_id,
+      route: `/actividad?courseId=${entry.course_id}&cmid=${entry.activity_id}`,
+      urgent: true,
+    }).catch(() => {});
+  }
 }
 
 function scheduleNextWatchTick(entry: WatchEntry) {
@@ -4450,53 +4955,76 @@ function scheduleNextWatchTick(entry: WatchEntry) {
       entry.state = 'expired';
       entry.message = 'Vencieron las 12 horas de vigilancia.';
       entry.files = [];
+      void saveWatchToDb(entry);
       return;
     }
 
     try {
-      const page = await aulaWebRequest(entry.idUser, 'GET', entry.url);
-      const detail = parseAssignmentHtml(page.html);
-      const st = classifyAssignmentState(detail);
-      entry.checks++;
-      entry.last_checked_at = Math.floor(Date.now() / 1000);
+      let wsFound: Awaited<ReturnType<typeof findWsAssignAndStatus>> = null;
+      try {
+        wsFound = await findWsAssignAndStatus(entry.idUser, entry.course_id, entry.activity_id);
+      } catch {
+        wsFound = null;
+      }
 
-      if (st.state === 'submitted') {
-        entry.state = 'already_submitted';
-        entry.message = 'Moodle ya muestra una entrega.';
-        entry.files = [];
-        return;
-      }
-      if (st.state === 'draft') {
-        entry.state = 'review';
-        entry.message = 'Moodle muestra un borrador pendiente de confirmación.';
-        entry.files = [];
-        return;
-      }
-      if (st.state === 'ready') {
-        entry.state = 'submitting';
-        entry.message = 'Moodle habilitó la entrega; subiendo PDF...';
-        const prepared = await prepareAssignment(entry.idUser, entry.course_id, entry.activity_id);
-        if (prepared.filecount > 0) {
-          entry.state = 'review';
-          entry.message = 'El borrador ya contenía archivos; revisa manualmente.';
+      if (wsFound) {
+        const lastattempt = wsFound.st?.lastattempt || {};
+        const locked = Boolean(lastattempt.locked);
+        const canedit = Boolean(lastattempt.canedit);
+        const cansubmit = Boolean(lastattempt.cansubmit);
+        const subStatus = String(
+          lastattempt.submission?.status || lastattempt.teamsubmission?.status || '',
+        ).toLowerCase();
+
+        entry.checks++;
+        entry.last_checked_at = Math.floor(Date.now() / 1000);
+
+        if (subStatus === 'submitted') {
+          entry.state = 'already_submitted';
+          entry.message = 'Moodle ya muestra una entrega.';
           entry.files = [];
+          void saveWatchToDb(entry);
           return;
         }
-        const submitted = await submitAssignment(
-          entry.idUser,
-          entry.course_id,
-          entry.activity_id,
-          prepared.ticket,
-          entry.files,
-        );
-        entry.state = submitted.verified ? 'sent' : 'review';
-        entry.message = submitted.verified
-          ? 'Moodle confirmó la entrega automática del PDF.'
-          : 'Se guardó la entrega, pero requiere verificación visual.';
-        entry.files = [];
-        return;
+
+        if (!locked && (canedit || cansubmit)) {
+          await executeWatchAutoSubmit(entry);
+          return;
+        }
+      } else {
+        const page = await aulaWebRequest(entry.idUser, 'GET', entry.url);
+        const detail = parseAssignmentHtml(page.html);
+        const st = classifyAssignmentState(detail);
+        entry.checks++;
+        entry.last_checked_at = Math.floor(Date.now() / 1000);
+
+        if (st.state === 'submitted') {
+          entry.state = 'already_submitted';
+          entry.message = 'Moodle ya muestra una entrega.';
+          entry.files = [];
+          void saveWatchToDb(entry);
+          return;
+        }
+        if (st.state === 'draft') {
+          entry.state = 'review';
+          entry.message = 'Moodle muestra un borrador pendiente de confirmación.';
+          entry.files = [];
+          void saveWatchToDb(entry);
+          return;
+        }
+        if (st.state === 'ready') {
+          await executeWatchAutoSubmit(entry);
+          return;
+        }
+      }
+
+      entry.message = 'Vigilando en tiempo real · Entrega aún cerrada en Moodle.';
+      if (entry.checks % 5 === 0) {
+        void saveWatchToDb(entry);
       }
     } catch (err) {
+      entry.checks++;
+      entry.last_checked_at = Math.floor(Date.now() / 1000);
       entry.message = `Reintentando (${err instanceof Error ? err.message : 'error de red'})...`;
     }
 
@@ -4518,6 +5046,7 @@ export function cancelWatch(idUser: string, watchId: string) {
   entry.state = 'cancelled';
   entry.files = [];
   entry.message = 'Vigilancia cancelada por el estudiante.';
+  void saveWatchToDb(entry);
   return { ok: true };
 }
 
