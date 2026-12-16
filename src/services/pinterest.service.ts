@@ -203,6 +203,7 @@ export async function searchPinterestImages(
 async function fetchAndStoreCover(
   queryKey: string,
   searchQuery: string,
+  excludeUrls?: Set<string>,
 ): Promise<string | null> {
   // 1. Verificar en PostgreSQL antes de tocar Pinterest
   const existing = await query<{ cover_url: string }>(
@@ -218,14 +219,14 @@ async function fetchAndStoreCover(
   // 2. Buscar en Pinterest (BaseSearchResource)
   let candidates: PinterestResult[] = [];
   try {
-    candidates = await searchPinterestImages(searchQuery, 6);
+    candidates = await searchPinterestImages(searchQuery, 8);
   } catch {
     return null;
   }
 
   for (const item of candidates) {
     const srcUrl = item.image_medium_url || item.image_large_url || item.image_small_url;
-    if (!srcUrl) continue;
+    if (!srcUrl || (excludeUrls && excludeUrls.has(srcUrl))) continue;
 
     let finalUrl = srcUrl;
     let storagePath: string | null = null;
@@ -304,6 +305,28 @@ export async function resolveTaskCover(
   if (pending) return pending;
 
   const job = fetchAndStoreCover(queryKey, searchQuery).finally(() => {
+    inflightCovers.delete(queryKey);
+  });
+  inflightCovers.set(queryKey, job);
+  return job;
+}
+
+export async function resolveCustomCover(
+  queryKey: string,
+  searchQuery: string,
+  excludeUrls?: Set<string>,
+): Promise<string | null> {
+  if (memoryCovers.has(queryKey)) {
+    const cached = memoryCovers.get(queryKey) ?? null;
+    if (cached && (!excludeUrls || !excludeUrls.has(cached))) {
+      return cached;
+    }
+  }
+
+  const pending = inflightCovers.get(queryKey);
+  if (pending) return pending;
+
+  const job = fetchAndStoreCover(queryKey, searchQuery, excludeUrls).finally(() => {
     inflightCovers.delete(queryKey);
   });
   inflightCovers.set(queryKey, job);

@@ -9,6 +9,7 @@ import { academicoRoutes } from './routes/academico.ts';
 import { actividadesRoutes } from './routes/actividades.ts';
 import { aulaRoutes } from './routes/aula.ts';
 import { authRoutes } from './routes/auth.ts';
+import { bolsaLaboralRoutes } from './routes/bolsa-laboral.ts';
 import { erpRoutes } from './routes/erp.ts';
 import { estudiantesRoutes } from './routes/estudiantes.ts';
 import { buildHealthPayload, healthRoutes } from './routes/health.ts';
@@ -81,6 +82,7 @@ function apiDiscoveryPayload() {
       vocesPack: '/api/v1/voces/pack',
       themes: '/api/v1/themes',
       wallpapers: '/api/v1/wallpapers/search',
+      bolsa_laboral: '/api/v1/bolsa-laboral',
       storage: '/api/v1/storage',
       estudiantesLegacy: '/api/v1/estudiantes',
       sesionesLegacy: '/api/v1/estudiantes/:estudianteId/sesiones',
@@ -146,6 +148,7 @@ app.route('/api/v1/releases', releasesApiRoutes);
 app.route('/api/v1/voces', vocesRoutes);
 app.route('/api/v1/themes', themesRoutes);
 app.route('/api/v1/wallpapers', wallpapersRoutes);
+app.route('/api/v1/bolsa-laboral', bolsaLaboralRoutes);
 app.route('/api/v1/storage', storageRoutes);
 app.route('/api/v1/estudiantes', estudiantesRoutes);
 app.route('/api/v1/estudiantes/:estudianteId/sesiones', sesionesRoutes);

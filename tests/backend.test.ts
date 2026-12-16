@@ -33,6 +33,10 @@ import {
   parseStudyPlan,
 } from '../src/services/erp.service.ts';
 import {
+  buildJobPinterestQuery,
+  extractTargetCareers,
+} from '../src/services/bolsa-laboral.service.ts';
+import {
   clearSessionLease,
   extendSessionLease,
   getSessionLeaseInfo,
@@ -917,5 +921,49 @@ describe('Reopen Watcher Persistente, Descarga de Cola y MCP Auto-Watch', () => 
     expect(listToolsJson.result.tools.length).toBe(9);
     const submitTool = listToolsJson.result.tools.find((t) => t.name === 'submit_or_update_task');
     expect(submitTool?.description).toContain('Reopen Watcher');
+  });
+});
+
+describe('Bolsa Laboral UAC (/api/v1/bolsa-laboral)', () => {
+  test('extractTargetCareers detecta carreras o público general y buildJobPinterestQuery filtra relleno', () => {
+    const kantu = extractTargetCareers(
+      'Practicante profesional de producción - Cerámicas Kantu S.A.C.',
+      'Empresa peruana dedicada a fabricación de listelos y cerámica en planta Cachimayo',
+      'Requisitos: Egresado o bachiller de Ingeniería Industrial.',
+    );
+    expect(kantu.open_to_all).toBe(false);
+    expect(kantu.careers).toContain('Ingeniería Industrial');
+
+    const mibanco = extractTargetCareers(
+      'Asistente de Negocios - Programa Escuela Mibanco',
+      'Sector financiero',
+      'Estudiantes de Administración, Contabilidad, Economía, Ingeniería Industrial o afines.',
+    );
+    expect(mibanco.open_to_all).toBe(false);
+    expect(mibanco.careers).toContain('Administración');
+    expect(mibanco.careers).toContain('Contabilidad');
+    expect(mibanco.careers).toContain('Economía');
+    expect(mibanco.careers).toContain('Ingeniería Industrial');
+
+    const general = extractTargetCareers(
+      'Ayudante general de turno mañana',
+      'Apoyo operativo general para toda la comunidad',
+      'Cualquier estudiante disponible en horarios flexibles.',
+    );
+    expect(general.open_to_all).toBe(true);
+    expect(general.careers).toEqual(['Apto para todas las carreras']);
+
+    const pinQuery = buildJobPinterestQuery(
+      'Practicante profesional de producción - Cerámicas Kantu S.A.C.',
+      'Cerámicas Kantu S.A.C.',
+      'Fabricación de cerámica y porcelana',
+    );
+    expect(pinQuery.query.toLowerCase()).toContain('ceramica');
+    expect(pinQuery.query.toLowerCase()).not.toContain('practicante');
+  });
+
+  test('GET /api/v1/bolsa-laboral exige autenticación (401 sin token)', async () => {
+    const res = await app.request('/api/v1/bolsa-laboral');
+    expect(res.status).toBe(401);
   });
 });

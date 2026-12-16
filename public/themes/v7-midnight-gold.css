@@ -235,7 +235,8 @@ html[data-uax-theme="v7-midnight-gold"] #uax-theme-wallpaper,
   .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
   .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
   .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
-  .upd-status-card, .upd-release-card, .upd-settings-card
+  .upd-status-card, .upd-release-card, .upd-settings-card,
+  .bl-card, .bl-search, .pf-wizard-bar
 ) {
   background: var(--t-card) !important;
   background-color: transparent !important;
@@ -260,11 +261,12 @@ html[data-uax-theme="v7-midnight-gold"] #uax-theme-wallpaper,
   .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
   .grades-summary, .grade-card, .att-card, .watches-box, .task-row-card, .notes-card, .notes-item,
   .survey-card, .sv-teacher, .sv-q-card, .ai-hero, .ai-msg--bot,
-  .upd-status-card, .upd-release-card, .upd-settings-card
+  .upd-status-card, .upd-release-card, .upd-settings-card,
+  .bl-card, .bl-search, .pf-wizard-bar
 ) {
   background: var(--t-card) !important;
 }
-:is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) :is(.uax-sheet, .cfg-sheet, .upd-modal-card, .wp-crop-modal, .avp-preview-sheet, .urgent-sheet, .notif-sheet) {
+:is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) :is(.uax-sheet, .cfg-sheet, .upd-modal-card, .wp-crop-modal, .avp-preview-sheet, .urgent-sheet, .notif-sheet, .fab-menu-arc, .bl-detail-sheet, .imgpdf-modal) {
   background: var(--t-card-strong) !important;
   backdrop-filter: var(--t-blur-strong) !important;
   -webkit-backdrop-filter: var(--t-blur-strong) !important;
@@ -285,7 +287,8 @@ html[data-uax-theme="v7-midnight-gold"] #uax-theme-wallpaper,
   .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace, .cfg-cat-row__icon,
   .upd-modal-compare, .avp-slider-box, .avp-pin-row,
   .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
-  .pf-control, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap
+  .pf-control, .pf-locked-field, .pf-preview-box, .upd-toggle-row, .upd-portal-row, .avp-toggle-row, .avp-select, .avp-mode-wrap,
+  .fab-menu-item, .imgpdf-box, .imgpdf-item
 ) {
   background: var(--t-tile) !important;
   border: var(--t-border) !important;
@@ -495,7 +498,7 @@ html[data-uax-theme="v7-midnight-gold"] #uax-theme-wallpaper,
   .survey-card__btn, .task-row-card__action:not(.task-row-card__action--ghost):not(.task-row-card__action--watch),
   .notes-card button, .ai-input-bar button, .task-card__cta, .next-class-card__room, .schedule-card__room,
   .course-tab.is-active, .sch-day.is-active, .tasks-chip.is-active, .ct-chip.is-active, .sv-mode.is-active, .avp-mode-btn.is-active,
-  .ai-msg--user
+  .ai-msg--user, .bl-chip.is-active, .bl-detail-btn, .imgpdf-generate-btn, .pf-next-btn, .avp-step-next
 ) {
   background: var(--t-btn-bg) !important;
   color: var(--t-btn-ink) !important;
@@ -510,12 +513,26 @@ html[data-uax-theme="v7-midnight-gold"] #uax-theme-wallpaper,
   .course-tab:not(.is-active), .sch-day:not(.is-active), .tasks-chip:not(.is-active), .ct-chip:not(.is-active),
   .act-zoom-group button, .act-fs-btn, .act-file-row button, .act-ref-file__btns button,
   .task-row-card__action--ghost, .upd-btn--secondary, .upd-portal-row a, .ai-chips button,
-  .upd-modal-later, .upd-modal-cancel, .wp-crop-cancel, .cfg-account-edit, .cfg-sheet-close
+  .upd-modal-later, .upd-modal-cancel, .wp-crop-cancel, .cfg-account-edit, .cfg-sheet-close,
+  .fab-menu-close, .bl-chip:not(.is-active), .bl-load-more, .avp-step-nav button:not(.avp-step-next)
 ) {
   background: var(--t-ghost-bg) !important;
   color: var(--t-ghost-ink) !important;
   border: var(--t-ghost-border) !important;
   border-radius: var(--t-radius-btn) !important;
+}
+:is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) .fab-menu-close {
+  border-radius: 9999px !important;
+}
+:is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) :is(.avp-step-pill, .bl-career-pill) {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent-ink) !important;
+  border: 1px solid var(--t-accent-border) !important;
+}
+:is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) .bl-career-pill--match {
+  background: var(--t-ok-bg) !important;
+  color: var(--t-ok-ink) !important;
+  border: 1px solid var(--t-ok-border) !important;
 }
 :is(html[data-uax-theme="v7-midnight-gold"], .uax-preview-stage[data-uax-theme="v7-midnight-gold"]) :is(.act-btn--danger, .act-btn--danger-outline, .cfg-moodle-btn--danger, .cfg-row--danger) {
   background: var(--t-danger-bg) !important;

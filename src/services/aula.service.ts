@@ -2236,35 +2236,22 @@ export async function scanAulaRadar(
           }
         }
 
-        // Skip detailed status query for tasks closed over 30 days ago unless includePast=true
+        // Skip detailed status query for tasks closed over 30 days ago unless includePast=true or scoped to a course
         // Tareas sin fecha límite (dueTimestamp === null) siempre se verifican
         const cutoffWindow = nowSec - 30 * 86400;
         const needStatus = allAssignments.filter((a) => {
           if (a.nosubmissions) return false;
-          if (includePast) return true;
+          if (includePast || Boolean(targetCourseId)) return true;
           const hardEnd = a.cutoffDate || a.dueTimestamp;
           return !hardEnd || hardEnd >= cutoffWindow;
         });
 
         let apiCalls = 3; // courses + get_assignments + calendar
         const statusByAssignId = new Map<number, Record<string, any>>();
-
-        await mapConcurrent(needStatus, concurrency, async (item) => {
-          apiCalls++;
-          try {
-            const st = await callMoodleWs<Record<string, any>>(
-              wstoken,
-              'mod_assign_get_submission_status',
-              { assignid: item.assignId },
-              12_000,
-            );
-            statusByAssignId.set(item.assignId, st);
-          } catch (err) {
-            errors.push(
-              `${item.courseName} / ${item.title}: ${err instanceof Error ? err.message : String(err)}`,
-            );
-          }
-        });
+        const batchSubByAssignId = new Map<
+          number,
+          { status: string; files: string[]; timemodified?: number }
+        >();
 
         const collectSubmissionFiles = (subObj: any): string[] => {
           if (!Array.isArray(subObj?.plugins)) return [];
@@ -2275,18 +2262,69 @@ export async function scanAulaRadar(
             .filter(Boolean);
         };
 
+        const batchSubIds = allAssignments.filter((a) => !a.nosubmissions).map((a) => a.assignId);
+        const batchPromise =
+          batchSubIds.length > 0
+            ? callMoodleWs<{
+                assignments?: Array<{
+                  assignmentid: number;
+                  submissions?: Array<Record<string, any>>;
+                }>;
+              }>(wstoken, 'mod_assign_get_submissions', { assignmentids: batchSubIds }, 12_000)
+                .then((res) => {
+                  apiCalls++;
+                  for (const item of res?.assignments || []) {
+                    const subs = Array.isArray(item.submissions) ? item.submissions : [];
+                    if (subs.length === 0) continue;
+                    const chosen =
+                      subs.find((s) => String(s?.status || '').toLowerCase() === 'submitted') ||
+                      subs[0];
+                    if (chosen) {
+                      batchSubByAssignId.set(Number(item.assignmentid), {
+                        status: String(chosen.status || '').toLowerCase(),
+                        files: collectSubmissionFiles(chosen),
+                        timemodified: Number(chosen.timemodified || 0) || undefined,
+                      });
+                    }
+                  }
+                })
+                .catch(() => {})
+            : Promise.resolve();
+
+        await Promise.all([
+          batchPromise,
+          mapConcurrent(needStatus, concurrency, async (item) => {
+            apiCalls++;
+            try {
+              const st = await callMoodleWs<Record<string, any>>(
+                wstoken,
+                'mod_assign_get_submission_status',
+                { assignid: item.assignId },
+                12_000,
+              );
+              statusByAssignId.set(item.assignId, st);
+            } catch (err) {
+              errors.push(
+                `${item.courseName} / ${item.title}: ${err instanceof Error ? err.message : String(err)}`,
+              );
+            }
+          }),
+        ]);
+
         const rows = allAssignments.map((a) => {
           const st = statusByAssignId.get(a.assignId);
+          const batchSub = batchSubByAssignId.get(a.assignId);
           const sub = st?.lastattempt?.submission;
           const teamSub = st?.lastattempt?.teamsubmission;
           const subStatus = String(sub?.status || '').toLowerCase();
           const teamStatus = String(teamSub?.status || '').toLowerCase();
+          const batchStatus = String(batchSub?.status || '').toLowerCase();
           const effectiveStatus =
-            subStatus === 'submitted' || teamStatus === 'submitted'
+            subStatus === 'submitted' || teamStatus === 'submitted' || batchStatus === 'submitted'
               ? 'submitted'
-              : subStatus === 'draft' || teamStatus === 'draft'
+              : subStatus === 'draft' || teamStatus === 'draft' || batchStatus === 'draft'
                 ? 'draft'
-                : subStatus || teamStatus;
+                : subStatus || teamStatus || batchStatus;
 
           const graded = Boolean(
             st?.feedback?.grade?.grade !== undefined && st?.feedback?.grade?.grade !== null,
@@ -2296,7 +2334,11 @@ export async function scanAulaRadar(
           const locked = Boolean(st?.lastattempt?.locked);
 
           const submittedFiles = Array.from(
-            new Set([...collectSubmissionFiles(sub), ...collectSubmissionFiles(teamSub)]),
+            new Set([
+              ...collectSubmissionFiles(sub),
+              ...collectSubmissionFiles(teamSub),
+              ...(batchSub?.files || []),
+            ]),
           );
 
           let state: 'ready' | 'draft' | 'submitted' | 'closed_overdue' | 'closed_other' | 'unknown';
@@ -3107,6 +3149,9 @@ export async function getActivityPreview(
               { assignid: assignId },
               12_000,
             ).catch(() => null);
+            if (!st || !st.lastattempt) {
+              throw new Error('WS submission_status no disponible; usando fallback HTML');
+            }
 
             const instructions = cleanText(cheerio.load(String(assignObj.intro || '')).text());
             const files: Array<{ name: string; url: string; kind: string; date: string | null }> = [];
@@ -3204,9 +3249,10 @@ export async function getActivityPreview(
             if (gradeFmt) feedbackRows.push({ label: 'Calificación', value: gradeFmt });
 
             const moodleActions: string[] = [];
-            if (!isSubmitted && !isDraft && (cansubmit || canedit) && !locked) {
+            const effectiveCanEdit = (canedit || cansubmit) && !locked;
+            if (!isSubmitted && !isDraft && effectiveCanEdit) {
               moodleActions.push('Agregar entrega');
-            } else if ((isSubmitted || isDraft) && canedit && !locked) {
+            } else if ((isSubmitted || isDraft) && effectiveCanEdit) {
               moodleActions.push('Editar entrega');
               if (submittedFilesList.length > 0 && !graded) {
                 moodleActions.push('Borrar entrega');
@@ -3234,11 +3280,10 @@ export async function getActivityPreview(
                 maxfiles: cfg.maxfiles,
                 maxbytes: maxBytesLimit,
                 filetypes: cfg.filetypes,
-                can_edit: canedit && !locked,
+                can_edit: effectiveCanEdit,
                 can_remove:
                   (isSubmitted || isDraft) &&
-                  canedit &&
-                  !locked &&
+                  effectiveCanEdit &&
                   submittedFilesList.length > 0 &&
                   !graded,
               },

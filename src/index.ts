@@ -3,6 +3,10 @@ import { env } from './config/env.ts';
 import { closeDb, warmDbPool } from './lib/db.ts';
 import { mcpStandaloneApp } from './mcp/mcp.routes.ts';
 import { clearAllWatches, hydrateWatchesFromDb } from './services/aula.service.ts';
+import {
+  startBolsaMonitorScheduler,
+  stopBolsaMonitorScheduler,
+} from './services/bolsa-laboral.service.ts';
 import { startKeepAliveScheduler, stopKeepAliveScheduler } from './services/keepalive.service.ts';
 import {
   startTaskMonitorScheduler,
@@ -45,6 +49,7 @@ const mcpServer =
 
 startKeepAliveScheduler();
 startTaskMonitorScheduler();
+startBolsaMonitorScheduler();
 void warmDbPool()
   .then(() => ensureUserPrefsSchema())
   .then(() => hydrateReleaseManifestFromDb())
@@ -70,6 +75,7 @@ async function shutdown(signal: string) {
   console.log(`\nRecibido ${signal}, cerrando servidor UAX...`);
   stopKeepAliveScheduler();
   stopTaskMonitorScheduler();
+  stopBolsaMonitorScheduler();
   clearAllWatches();
   server.stop(true);
   publicServer?.stop(true);
