@@ -464,9 +464,13 @@ function extractSectionsFromHtml(
   const salary = salaryMatch ? salaryMatch[0].replace(/\s+/g, ' ') : null;
 
   const deadlineMatch = fullText.match(
-    /(?:hasta el|cierre|postulaci[oó]n[^:]*:)\s*([^\n.;]{4,45})/i,
+    /(?:hasta\s+el|hasta|cierre|postulaci[oó]n(?:\s*\(?\s*hasta)?[^:]*:)\s*([^\n.;)]+)/i,
   );
-  const deadline = deadlineMatch ? deadlineMatch[1]!.replace(/[()]/g, '').trim() : null;
+  const rawDeadline = deadlineMatch ? deadlineMatch[1]!.replace(/[()]/g, '').trim() : '';
+  const cleanedDeadline = rawDeadline
+    .split(/\s+(?:los interesados|para postular|enviar\s+cv|remitir\s+su|vacantes?)\b/i)[0]!
+    .trim();
+  const deadline = cleanedDeadline && cleanedDeadline.length <= 45 ? cleanedDeadline : cleanedDeadline.slice(0, 45).trim() || null;
 
   const locMatch = fullText.match(
     /(?:ubicad[oa] en|lugar[^:]*:|sede[^:]*:)\s*([^\n.;]{4,60})/i,
