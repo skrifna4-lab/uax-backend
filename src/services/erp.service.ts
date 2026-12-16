@@ -60,9 +60,11 @@ const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado
 
 export class ERPError extends Error {
   status: number;
-  constructor(message: string, status = 400) {
+  code?: string;
+  constructor(message: string, status = 400, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -466,13 +468,41 @@ export async function ensureActiveErpSession(
 
     // Relogin automático silencioso con credenciales cifradas
     if (!conn.platformPass || !codigo) {
+      hotErpSessions.delete(idUser);
+      void updateConnectionPayload({
+        idUser,
+        plataforma: 'erp',
+        conexionObj: conn.conexion || {},
+        metadataPatch: { needs_reauth: true, last_error_at: new Date().toISOString() },
+      }).catch(() => {});
       throw new ERPError(
-        'La sesión ERP expiró y no hay contraseña ERP guardada para relogin automático.',
+        'Tu sesión de ERP UAC venció. Toca "Reconectar ERP" para actualizar tus notas al instante.',
         401,
+        'ERP_SESSION_EXPIRED',
       );
     }
 
-    const fresh = await loginErp(codigo, conn.platformPass);
+    let fresh: ErpLoginResult;
+    try {
+      fresh = await loginErp(codigo, conn.platformPass);
+    } catch (err) {
+      hotErpSessions.delete(idUser);
+      void updateConnectionPayload({
+        idUser,
+        plataforma: 'erp',
+        conexionObj: conn.conexion || {},
+        metadataPatch: { needs_reauth: true, last_error_at: new Date().toISOString() },
+      }).catch(() => {});
+      if (err instanceof ERPError && err.status === 401) {
+        throw new ERPError(
+          'Tu sesión de ERP UAC venció. Toca "Reconectar ERP" para actualizar tus notas al instante.',
+          401,
+          'ERP_SESSION_EXPIRED',
+        );
+      }
+      throw err;
+    }
+
     const session: HotErpSession = {
       cookies: fresh.cookies,
       cookieHeader: fresh.cookieHeader,
@@ -488,6 +518,7 @@ export async function ensureActiveErpSession(
       conexionObj: { cookies: fresh.cookies, cookie_header: fresh.cookieHeader },
       metadataPatch: {
         auth_via: 'auto_relogin',
+        needs_reauth: false,
         last_validated_at: new Date().toISOString(),
       },
       estado: 'activo',

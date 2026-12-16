@@ -5,10 +5,15 @@ import {
   pingAulaWebSession,
 } from './aula.service.ts';
 import { pingErpSession } from './erp.service.ts';
-import { listUsersForKeepAlive } from './uax-db.service.ts';
+import {
+  listActiveErpUsersForKeepAlive,
+  listUsersForKeepAlive,
+} from './uax-db.service.ts';
 
 export const BASE_SESSION_LEASE_MS = env.KEEPALIVE_ACTIVE_WINDOW_MS; // 30 min por defecto
 export const SLIDING_EXTEND_MS = 20 * 60 * 1000; // +20 min ventana deslizante ante actividad
+const ERP_DAILY_KEEPALIVE_WINDOW_MS = 24 * 60 * 60 * 1000;
+const ERP_TOUCH_MIN_INTERVAL_MS = 10 * 60 * 1000;
 
 export interface SessionLeaseEntry {
   leaseUntilMs: number;
@@ -17,6 +22,7 @@ export interface SessionLeaseEntry {
 }
 
 const sessionLeases = new Map<string, SessionLeaseEntry>();
+const lastErpTouchMs = new Map<string, number>();
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let startupTimer: ReturnType<typeof setTimeout> | null = null;
@@ -105,6 +111,9 @@ export async function runKeepAliveCycle(): Promise<typeof lastRunStats> {
   }
 
   const recentUsers = await listUsersForKeepAlive(env.KEEPALIVE_ACTIVE_WINDOW_MS).catch(() => []);
+  const dailyErpUsers = await listActiveErpUsersForKeepAlive(ERP_DAILY_KEEPALIVE_WINDOW_MS).catch(
+    () => [],
+  );
   for (const u of recentUsers) {
     const accessMs = Date.parse(u.ultimoAccesoAt || '');
     const candidateUntil =
@@ -121,8 +130,11 @@ export async function runKeepAliveCycle(): Promise<typeof lastRunStats> {
   }
 
   const watchUserIds = listActiveWatchUserIds();
-  const targetIds = Array.from(
+  const aulaTargetIds = Array.from(
     new Set([...sessionLeases.keys(), ...recentUsers.map((u) => u.idUser), ...watchUserIds]),
+  );
+  const erpTargetIds = Array.from(
+    new Set([...aulaTargetIds, ...dailyErpUsers.map((u) => u.idUser)]),
   );
 
   let aulaTouched = 0;
@@ -131,35 +143,39 @@ export async function runKeepAliveCycle(): Promise<typeof lastRunStats> {
   let lockouts = 0;
   let errors = 0;
 
-  await mapConcurrent(targetIds, 4, async (idUser) => {
+  await mapConcurrent(aulaTargetIds, 4, async (idUser) => {
     const watchOnly = watchUserIds.includes(idUser);
-    const [aulaRes, erpRes] = await Promise.allSettled([
-      pingAulaWebSession(idUser, {
+    try {
+      const r = await pingAulaWebSession(idUser, {
         // Reutiliza cookie existente con core_session_touch; solo autologin si hay Watch activo
         allowAutoMint: watchOnly,
-      }),
-      pingErpSession(idUser, {
-        allowRelogin: false,
-      }),
-    ]);
-
-    if (aulaRes.status === 'fulfilled') {
-      const r = aulaRes.value;
+      });
       if (r.mode === 'touch') aulaTouched++;
       else if (r.mode === 'minted') minted++;
       else if (r.mode === 'lockout') lockouts++;
-    } else {
+    } catch {
       errors++;
     }
+  });
 
-    if (erpRes.status === 'fulfilled' && erpRes.value.ok) {
-      erpTouched++;
+  await mapConcurrent(erpTargetIds, 4, async (idUser) => {
+    const prevTouch = lastErpTouchMs.get(idUser) || 0;
+    const isShortLease = aulaTargetIds.includes(idUser);
+    if (!isShortLease && now - prevTouch < ERP_TOUCH_MIN_INTERVAL_MS) {
+      return;
+    }
+    try {
+      const erpRes = await pingErpSession(idUser, { allowRelogin: false });
+      lastErpTouchMs.set(idUser, Date.now());
+      if (erpRes.ok) erpTouched++;
+    } catch {
+      // Ignorar fallo individual de ping ERP
     }
   });
 
   lastRunAt = new Date().toISOString();
   lastRunStats = {
-    checked: targetIds.length,
+    checked: Math.max(aulaTargetIds.length, erpTargetIds.length),
     activeLeases: sessionLeases.size,
     touched: aulaTouched + erpTouched,
     aulaTouched,

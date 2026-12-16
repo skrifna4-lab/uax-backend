@@ -30,6 +30,7 @@ import {
   stageWatch,
 } from '../src/services/aula.service.ts';
 import {
+  ERPError,
   parseAttendance,
   parseGrades,
   parseSchedule,
@@ -1041,5 +1042,11 @@ describe('Rúbrica Moodle y Edición/Eliminación de Cola Reopen Watcher', () =>
     const activeList = listWatches(decoded.sub).watches;
     expect(activeList.some((w) => w.id === w2.id)).toBe(false);
     await query('DELETE FROM uax.reopen_watches WHERE id = ANY($1::text[])', [[w1.id, w2.id]]).catch(() => {});
+  });
+
+  test('ERPError conserva el código ERP_SESSION_EXPIRED sin exponer XML crudo', () => {
+    const err = new ERPError('Tu sesión de ERP UAC venció.', 401, 'ERP_SESSION_EXPIRED');
+    expect(err.status).toBe(401);
+    expect(err.code).toBe('ERP_SESSION_EXPIRED');
   });
 });

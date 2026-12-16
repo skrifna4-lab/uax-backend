@@ -16,6 +16,7 @@ import {
 import {
   connectErpWithCookie,
   fetchErpDatosGenerales,
+  invalidateErpCache,
   loginErp,
   prewarmUserErp,
 } from '../services/erp.service.ts';
@@ -157,10 +158,12 @@ async function linkErpForUser(
     },
     metadata: {
       auth_via: authVia,
+      needs_reauth: false,
       last_validated_at: new Date().toISOString(),
     },
     estado: 'activo',
   });
+  invalidateErpCache(idUser);
 
   await upsertUserInfo(idUser, {
     source: 'erp',

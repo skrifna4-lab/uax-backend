@@ -736,3 +736,33 @@ export async function listUsersForKeepAlive(activeWindowMs: number): Promise<
     ultimoAccesoAt: r.ultimo_acceso_at,
   }));
 }
+
+export async function listActiveErpUsersForKeepAlive(
+  activeWindowMs = 24 * 60 * 60 * 1000,
+): Promise<Array<{ idUser: string; codigo: string; ultimoAccesoAt: string }>> {
+  const cutoffIso = new Date(Date.now() - activeWindowMs).toISOString();
+  const { rows } = await query<{
+    id_user: string;
+    codigo: string;
+    ultimo_acceso_at: string;
+  }>(
+    `SELECT u.id AS id_user, u.codigo, u.ultimo_acceso_at::text AS ultimo_acceso_at
+     FROM uax.users u
+     WHERE u.activo = TRUE
+       AND u.ultimo_acceso_at >= $1::timestamptz
+       AND EXISTS (
+         SELECT 1 FROM uax.plataforma_conexiones pc
+         WHERE pc.id_user = u.id
+           AND pc.estado = 'activo'
+           AND pc.plataforma = 'erp'
+       )
+     ORDER BY u.ultimo_acceso_at DESC
+     LIMIT 150`,
+    [cutoffIso],
+  );
+  return rows.map((r) => ({
+    idUser: r.id_user,
+    codigo: r.codigo,
+    ultimoAccesoAt: r.ultimo_acceso_at,
+  }));
+}

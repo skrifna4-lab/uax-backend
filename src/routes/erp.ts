@@ -31,7 +31,7 @@ erpRoutes.use('*', requireUserAuth);
 
 erpRoutes.onError((err, c) => {
   if (err instanceof ERPError) {
-    return c.json({ ok: false, error: err.message }, err.status as 400);
+    return c.json({ ok: false, code: err.code || 'ERP_ERROR', error: err.message }, err.status as 400);
   }
   console.error('[erp-route:error]', err);
   return c.json(
