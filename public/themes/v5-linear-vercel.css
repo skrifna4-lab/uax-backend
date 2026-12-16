@@ -168,7 +168,7 @@ html[data-uax-theme="v5-linear-vercel"] #uax-theme-wallpaper,
   .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
   .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
   .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
-  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt, .act-watch-live-card,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt, .act-watch-live-card, .act-rubric-card,
   .schedule-card,
   .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
   .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
@@ -194,7 +194,7 @@ html[data-uax-theme="v5-linear-vercel"] #uax-theme-wallpaper,
   .course-hero, .course-hero--emerald, .course-hero--blue, .course-hero--purple, .course-hero--charcoal,
   .course-urgent, .ct-gen-card, .ct-unit-card, .ct-cat-card, .ct-user-grade-card, .ct-grade-item, .ct-search, .ct-part-card, .ct-comp-item, .ct-skeleton,
   .act-loading, .act-hero, .act-hero--resource, .act-hero--rubric, .act-hero--reference, .act-hero--upload,
-  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt, .act-watch-live-card,
+  .act-card, .act-table-card, .act-existing-card, .act-viewer-card, .act-dl-prompt, .act-watch-live-card, .act-rubric-card,
   .schedule-card,
   .mp-hero-card, .mp-update-card, .mp-stat-card, .mp-shortcut,
   .cfg-update-card, .cfg-moodle-card, .cfg-row, .cfg-cat-card, .cfg-account-card, .cfg-quick-tile, .avp-card, .profile-modern,
@@ -223,6 +223,7 @@ html[data-uax-theme="v5-linear-vercel"] #uax-theme-wallpaper,
   .course-hero__teacher-card, .ct-act-row, .ct-act-empty, .ct-unit-num, .ct-user-avg-box,
   .act-date-box, .act-status-strip, .act-ref-file, .act-file-badge, .act-grade-box, .act-grader-box,
   .act-file-row, .act-dropzone, .act-edit-hint, .act-viewer-bar, .act-dl-prompt__badge, .act-watch-status-box,
+  .act-rubric-crit, .act-rubric-level, .act-rubric-remark,
   .cfg-tile, .cfg-db-metric, .cfg-mcp-pre, .cfg-cookie-item, .cfg-moodle-cookie-row input, .cfg-moodle-trace, .cfg-cat-row__icon,
   .upd-modal-compare, .avp-slider-box, .avp-pin-row,
   .grade-ap-cell, .watch-row, .notes-card textarea, .sv-mode, .sv-q-select, .ai-input-bar input,
@@ -242,7 +243,7 @@ html[data-uax-theme="v5-linear-vercel"] #uax-theme-wallpaper,
   padding: 12px 18px !important;
   line-height: 1.25 !important;
 }
-:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .act-watch-live-pill {
+:is(html[data-uax-theme="v5-linear-vercel"], .uax-preview-stage[data-uax-theme="v5-linear-vercel"]) .act-watch-live-pill, .act-rubric-level.is-checked {
   background: var(--t-ok-bg) !important;
   color: var(--t-ok-ink) !important;
   border: 1px solid var(--t-ok-border) !important;

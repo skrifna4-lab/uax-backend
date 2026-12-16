@@ -1424,6 +1424,80 @@ export function parseTablesHtml(html: string) {
   return tables;
 }
 
+export interface AulaRubricLevel {
+  definition: string;
+  score: string;
+  checked: boolean;
+}
+
+export interface AulaRubricCriterion {
+  criterion: string;
+  remark?: string;
+  max_points?: number;
+  levels: AulaRubricLevel[];
+}
+
+export function parseRubricFromHtml($: cheerio.CheerioAPI): AulaRubricCriterion[] {
+  const criteria: AulaRubricCriterion[] = [];
+
+  $('table.criteria tr.criterion').each((_, tr) => {
+    const descCell = $(tr).find('td.description').first();
+    const criterion = cleanText(descCell.text());
+    if (!criterion) return;
+
+    const levels: AulaRubricLevel[] = [];
+    let maxPts = 0;
+
+    $(tr)
+      .find('td.level')
+      .each((__, td) => {
+        const definition = cleanText($(td).find('.definition').text() || $(td).text());
+        const scoreRaw = cleanText($(td).find('.scorevalue').text());
+        const checked =
+          $(td).hasClass('checked') ||
+          $(td).attr('aria-checked') === 'true' ||
+          $(td).find('.checked').length > 0;
+        const num = Number.parseFloat(scoreRaw.replace(',', '.'));
+        if (Number.isFinite(num) && num > maxPts) maxPts = num;
+        if (definition || scoreRaw) {
+          levels.push({
+            definition: definition || `${scoreRaw} pts`,
+            score: scoreRaw,
+            checked,
+          });
+        }
+      });
+
+    const remark = cleanText($(tr).find('td.remark').first().text()) || undefined;
+    if (levels.length > 0 || remark) {
+      criteria.push({
+        criterion,
+        ...(remark ? { remark } : {}),
+        ...(maxPts > 0 ? { max_points: maxPts } : {}),
+        levels,
+      });
+    }
+  });
+
+  if (criteria.length === 0) {
+    $('.gradingform_guide .criterion').each((_, el) => {
+      const criterion = cleanText($(el).find('.description, .name').first().text());
+      if (!criterion) return;
+      const remark = cleanText($(el).find('.remark').first().text()) || undefined;
+      const scoreRaw = cleanText($(el).find('.score, .maxscore').first().text());
+      const num = Number.parseFloat(scoreRaw.replace(',', '.'));
+      criteria.push({
+        criterion,
+        ...(remark ? { remark } : {}),
+        ...(Number.isFinite(num) && num > 0 ? { max_points: num } : {}),
+        levels: scoreRaw ? [{ definition: 'Puntaje asignado', score: scoreRaw, checked: Boolean(remark) }] : [],
+      });
+    });
+  }
+
+  return criteria;
+}
+
 export function parseAssignmentHtml(html: string) {
   const $ = cheerio.load(html);
   const main = $('#region-main, [role="main"], main').first();
@@ -1473,7 +1547,15 @@ export function parseAssignmentHtml(html: string) {
     tbody.children('tr').each((_, tr) => {
       const key = cleanText($(tr).children('th').first().text());
       const cell = $(tr).children('td').first();
-      if (!key || !cell.length || key === 'Archivos enviados' || key === 'Anotar PDF') return;
+      if (
+        !key ||
+        !cell.length ||
+        key === 'Archivos enviados' ||
+        key === 'Anotar PDF' ||
+        /criterios de calificaci|r[uú]brica|gu[ií]a de evaluaci|grading criteria/i.test(key)
+      ) {
+        return;
+      }
       if (key === 'Comentarios de la entrega') {
         const cnt = cleanText(cell.find('.comment-link-count').text());
         rows.push({ label: key, value: cnt ? `${cnt} comentario(s)` : '' });
@@ -1490,11 +1572,14 @@ export function parseAssignmentHtml(html: string) {
     .get()
     .filter((txt) => ['Agregar entrega', 'Editar entrega', 'Borrar entrega'].includes(txt));
 
+  const rubric = parseRubricFromHtml($);
+
   return {
     instructions,
     dates,
     submission: readRows('.submissionstatustable'),
     feedback: readRows('.feedback'),
+    rubric,
     files,
     moodle_action: actions[0] ?? null,
     moodle_actions: actions,
@@ -3143,15 +3228,19 @@ export async function getActivityPreview(
 
           if (assignObj) {
             const assignId = Number(assignObj.id);
-            const st = await callMoodleWs<Record<string, any>>(
-              wstoken,
-              'mod_assign_get_submission_status',
-              { assignid: assignId },
-              12_000,
-            ).catch(() => null);
+            const [st, htmlPage] = await Promise.all([
+              callMoodleWs<Record<string, any>>(
+                wstoken,
+                'mod_assign_get_submission_status',
+                { assignid: assignId },
+                12_000,
+              ).catch(() => null),
+              aulaWebRequest(idUser, 'GET', item.url, { timeoutMs: 8_000 }).catch(() => null),
+            ]);
             if (!st || !st.lastattempt) {
               throw new Error('WS submission_status no disponible; usando fallback HTML');
             }
+            const htmlAssign = htmlPage?.html ? parseAssignmentHtml(htmlPage.html) : null;
 
             const instructions = cleanText(cheerio.load(String(assignObj.intro || '')).text());
             const files: Array<{ name: string; url: string; kind: string; date: string | null }> = [];
@@ -3247,6 +3336,40 @@ export async function getActivityPreview(
 
             const feedbackRows: Array<{ label: string; value: string }> = [];
             if (gradeFmt) feedbackRows.push({ label: 'Calificación', value: gradeFmt });
+            const gradedTs = Number(st?.feedback?.gradeddate || 0);
+            if (gradedTs > 0) {
+              feedbackRows.push({
+                label: 'Calificado el',
+                value: formatTimestamp12hLima(gradedTs).due_12h,
+              });
+            }
+            for (const fp of Array.isArray(st?.feedback?.plugins) ? st.feedback.plugins : []) {
+              if (fp?.type === 'comments') {
+                const rawTxt = fp.editorfields?.[0]?.text || '';
+                const cleanComment = cleanText(cheerio.load(String(rawTxt)).text());
+                if (cleanComment) {
+                  feedbackRows.push({
+                    label: 'Comentarios de retroalimentación',
+                    value: cleanComment,
+                  });
+                }
+              }
+            }
+            if (htmlAssign) {
+              for (const hr of htmlAssign.feedback) {
+                const exists = feedbackRows.some(
+                  (r) => r.label.toLowerCase() === hr.label.toLowerCase(),
+                );
+                if (!exists && hr.value) {
+                  feedbackRows.push(hr);
+                }
+              }
+              for (const hf of htmlAssign.files) {
+                if (hf.kind === 'feedback' && !files.some((f) => f.url === hf.url)) {
+                  files.push(hf);
+                }
+              }
+            }
 
             const moodleActions: string[] = [];
             const effectiveCanEdit = (canedit || cansubmit) && !locked;
@@ -3274,6 +3397,7 @@ export async function getActivityPreview(
                 dates,
                 submission: submissionRows,
                 feedback: feedbackRows,
+                rubric: htmlAssign?.rubric || [],
                 files,
                 moodle_action: moodleActions[0] ?? null,
                 moodle_actions: moodleActions,
@@ -4603,7 +4727,7 @@ function sanitizeWatchPublic(w: WatchEntry) {
 
 export function listWatches(idUser: string) {
   const list = Array.from(watchStore.values())
-    .filter((w) => w.idUser === idUser)
+    .filter((w) => w.idUser === idUser && w.state !== 'cancelled')
     .sort((a, b) => b.created_at - a.created_at)
     .map(sanitizeWatchPublic);
   return { watches: list, interval_seconds: WATCH_INTERVAL_MS / 1000 };
@@ -4618,6 +4742,7 @@ export function findWatchForActivity(
     .filter(
       (w) =>
         w.idUser === idUser &&
+        w.state !== 'cancelled' &&
         Number(w.course_id) === Number(courseId) &&
         Number(w.activity_id) === Number(activityId),
     )
@@ -4760,6 +4885,7 @@ export async function stageWatch(
     course_id: number;
     activity_id: number;
     files: Array<{ name: string; data: string; mime?: string }>;
+    keep_file_names?: string[];
     confirmed: boolean;
     source?: 'app' | 'mcp';
     skipStatusCheck?: boolean;
@@ -4886,12 +5012,33 @@ export async function stageWatch(
     }
   }
 
-  if (!Array.isArray(params.files) || params.files.length < 1 || params.files.length > maxFilesAllowed) {
+  const incomingFiles = Array.isArray(params.files) ? params.files : [];
+  const keepNames = Array.isArray(params.keep_file_names)
+    ? params.keep_file_names.map((n) => String(n || '').trim().toLowerCase()).filter(Boolean)
+    : [];
+  const preservedFiles: WatchQueuedFile[] = [];
+  if (keepNames.length > 0 && sameActivityActives.length > 0) {
+    for (const prev of sameActivityActives) {
+      for (const pf of prev.files) {
+        if (
+          keepNames.includes(pf.name.trim().toLowerCase()) &&
+          !preservedFiles.some((x) => x.name.toLowerCase() === pf.name.toLowerCase())
+        ) {
+          preservedFiles.push({ ...pf });
+        }
+      }
+    }
+  }
+
+  if (
+    preservedFiles.length + incomingFiles.length < 1 ||
+    preservedFiles.length + incomingFiles.length > maxFilesAllowed
+  ) {
     throw new AulaError(`Selecciona entre 1 y ${maxFilesAllowed} archivo(s) válido(s).`, 400);
   }
 
-  const normalizedFiles: WatchQueuedFile[] = [];
-  for (const f of params.files) {
+  const normalizedFiles: WatchQueuedFile[] = [...preservedFiles];
+  for (const f of incomingFiles) {
     const cleanName = String(f.name || '').trim();
     if (!isFilenameAllowedByMoodle(cleanName, allowedFiletypes)) {
       throw new AulaError(
@@ -4907,12 +5054,20 @@ export async function stageWatch(
     if (cleanName.toLowerCase().endsWith('.pdf') && buf.subarray(0, 5).toString('ascii') !== '%PDF-') {
       throw new AulaError(`Archivo ${cleanName} no tiene cabecera PDF válida (%PDF-).`, 400);
     }
-    normalizedFiles.push({
+    const existingIdx = normalizedFiles.findIndex(
+      (x) => x.name.toLowerCase() === cleanName.toLowerCase(),
+    );
+    const queuedObj: WatchQueuedFile = {
       name: cleanName,
       data: cleanB64,
       mime: f.mime || guessMimeType(cleanName),
       size_bytes: buf.byteLength,
-    });
+    };
+    if (existingIdx >= 0) {
+      normalizedFiles[existingIdx] = queuedObj;
+    } else {
+      normalizedFiles.push(queuedObj);
+    }
   }
 
   for (const prevWatch of sameActivityActives) {
@@ -5091,6 +5246,7 @@ export function cancelWatch(idUser: string, watchId: string) {
   entry.state = 'cancelled';
   entry.files = [];
   entry.message = 'Vigilancia cancelada por el estudiante.';
+  watchStore.delete(watchId);
   void saveWatchToDb(entry);
   return { ok: true };
 }

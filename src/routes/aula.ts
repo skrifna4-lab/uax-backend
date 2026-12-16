@@ -51,21 +51,26 @@ const removeSchema = z.object({
   ticket: z.string().min(1),
 });
 
-const watchStageSchema = z.object({
-  course_id: z.coerce.number().int().positive(),
-  activity_id: z.coerce.number().int().positive(),
-  files: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        data: z.string().min(1),
-        mime: z.string().optional(),
-      }),
-    )
-    .min(1)
-    .max(5),
-  confirmed: z.literal(true),
-});
+const watchStageSchema = z
+  .object({
+    course_id: z.coerce.number().int().positive(),
+    activity_id: z.coerce.number().int().positive(),
+    files: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          data: z.string().min(1),
+          mime: z.string().optional(),
+        }),
+      )
+      .max(5)
+      .default([]),
+    keep_file_names: z.array(z.string().min(1)).max(5).optional().default([]),
+    confirmed: z.literal(true),
+  })
+  .refine((d) => d.files.length > 0 || d.keep_file_names.length > 0, {
+    message: 'Agrega al menos un archivo o conserva uno existente en cola.',
+  });
 
 export const aulaRoutes = new Hono<AuthEnv>();
 

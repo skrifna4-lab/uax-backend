@@ -67,7 +67,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: null,
     wallpaperPresets: [],
     cssFile: 'v1-manga-teto.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v2-teto-editorial',
@@ -80,7 +80,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: null,
     wallpaperPresets: [],
     cssFile: 'v2-teto-editorial.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v3-glass-teto',
@@ -93,7 +93,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: DEFAULT_TETO_WALLPAPER,
     wallpaperPresets: GLASS_PRESETS,
     cssFile: 'v3-glass-teto.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v4-liquid-glass-teto',
@@ -106,7 +106,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: DEFAULT_TETO_WALLPAPER,
     wallpaperPresets: GLASS_PRESETS,
     cssFile: 'v4-liquid-glass-teto.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v5-linear-vercel',
@@ -119,7 +119,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: null,
     wallpaperPresets: [],
     cssFile: 'v5-linear-vercel.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v6-bento-modular',
@@ -132,7 +132,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: null,
     wallpaperPresets: [],
     cssFile: 'v6-bento-modular.css',
-    version: '2.5',
+    version: '2.6',
   },
   {
     id: 'v7-midnight-gold',
@@ -145,7 +145,7 @@ export const THEME_CATALOG: ThemeDescriptor[] = [
     defaultWallpaperUrl: null,
     wallpaperPresets: [],
     cssFile: 'v7-midnight-gold.css',
-    version: '2.5',
+    version: '2.6',
   },
 ];
 

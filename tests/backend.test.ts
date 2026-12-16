@@ -18,13 +18,16 @@ import {
   purifyTeacherName,
 } from '../src/lib/purify.ts';
 import {
+  cancelWatch,
   classifyAssignmentState,
   computeUrgency,
   hydrateWatchesFromDb,
   isFilenameAllowedByMoodle,
+  listWatches,
   parseAssignmentHtml,
   parseCourseStructureHtml,
   parseOverviewHtml,
+  stageWatch,
 } from '../src/services/aula.service.ts';
 import {
   parseAttendance,
@@ -965,5 +968,78 @@ describe('Bolsa Laboral UAC (/api/v1/bolsa-laboral)', () => {
   test('GET /api/v1/bolsa-laboral exige autenticación (401 sin token)', async () => {
     const res = await app.request('/api/v1/bolsa-laboral');
     expect(res.status).toBe(401);
+  });
+});
+
+describe('Rúbrica Moodle y Edición/Eliminación de Cola Reopen Watcher', () => {
+  test('parseAssignmentHtml extrae rúbrica (criterios, niveles, checked, remark) sin ensuciar filas de entrega', () => {
+    const html = `
+      <main id="region-main">
+        <div class="submissionstatustable">
+          <table class="generaltable">
+            <tbody>
+              <tr><th>Estado de la entrega</th><td>Enviado para calificar</td></tr>
+              <tr><th>Criterios de calificación</th><td>
+                <table class="criteria" id="rubric-criteria">
+                  <tbody>
+                    <tr class="criterion">
+                      <td class="description">Dominio del contenido</td>
+                      <td class="levels">
+                        <table><tbody><tr>
+                          <td class="level"><div class="definition">Básico</div><div class="score"><span class="scorevalue">1</span> puntos</div></td>
+                          <td class="level checked"><div class="definition">Excelente</div><div class="score"><span class="scorevalue">4</span> puntos</div></td>
+                        </tr></tbody></table>
+                      </td>
+                      <td class="remark">Buen sustento teórico.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>`;
+    const parsed = parseAssignmentHtml(html);
+    expect(parsed.submission.some((r) => /criterios/i.test(r.label))).toBe(false);
+    expect(parsed.rubric.length).toBe(1);
+    expect(parsed.rubric[0].criterion).toBe('Dominio del contenido');
+    expect(parsed.rubric[0].max_points).toBe(4);
+    expect(parsed.rubric[0].remark).toBe('Buen sustento teórico.');
+    expect(parsed.rubric[0].levels[1].checked).toBe(true);
+  });
+
+  test('stageWatch con keep_file_names edita archivos en cola y cancelWatch elimina el registro de listWatches', async () => {
+    const reg = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: TEST_USER_CODIGO, pass: 'PassTest!2026' }),
+    });
+    const regJson = (await reg.json()) as { token: string };
+    const decoded = verifyUserToken(regJson.token)!;
+    const pdfB64 = Buffer.from('%PDF-1.4\n%test\n').toString('base64');
+
+    const w1 = await stageWatch(decoded.sub, {
+      course_id: 27565,
+      activity_id: 999111,
+      files: [{ name: 'primero.pdf', data: pdfB64, mime: 'application/pdf' }],
+      confirmed: true,
+      skipStatusCheck: true,
+    });
+    expect(w1.file_names).toEqual(['primero.pdf']);
+
+    const w2 = await stageWatch(decoded.sub, {
+      course_id: 27565,
+      activity_id: 999111,
+      files: [{ name: 'segundo.pdf', data: pdfB64, mime: 'application/pdf' }],
+      keep_file_names: ['primero.pdf'],
+      confirmed: true,
+      skipStatusCheck: true,
+    });
+    expect(w2.file_names).toEqual(['primero.pdf', 'segundo.pdf']);
+
+    cancelWatch(decoded.sub, w2.id);
+    const activeList = listWatches(decoded.sub).watches;
+    expect(activeList.some((w) => w.id === w2.id)).toBe(false);
+    await query('DELETE FROM uax.reopen_watches WHERE id = ANY($1::text[])', [[w1.id, w2.id]]).catch(() => {});
   });
 });
