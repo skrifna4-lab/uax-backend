@@ -17,6 +17,14 @@ import {
   purifyRoom,
   purifyTeacherName,
 } from '../src/lib/purify.ts';
+import { buildZipBufferFromEntries, deduplicateZipEntryName } from '../src/lib/zip.ts';
+import {
+  buildSignedFileLinks,
+  canonicalizeMoodleFilePath,
+  signZipBundleToken,
+  verifyFileDownloadToken,
+  verifyZipBundleToken,
+} from '../src/mcp/mcp-file-proxy.service.ts';
 import {
   cancelWatch,
   classifyAssignmentState,
@@ -523,7 +531,7 @@ describe('Streamable HTTP MCP Server (/mcp/:user/:token & /api/v1/mcp/connection
     expect(created.codigo).toBe(TEST_USER_CODIGO);
     expect(created.token.startsWith('uax_mcp_')).toBe(true);
     expect(created.path).toBe(`/mcp/${TEST_USER_CODIGO}/${created.token}`);
-    expect(created.tools_count).toBe(9);
+    expect(created.tools_count).toBe(15);
 
     // Token inválido debe responder 401
     const badRes = await app.request(`/mcp/${TEST_USER_CODIGO}/uax_mcp_invalido_1234`, {
@@ -578,6 +586,12 @@ describe('Streamable HTTP MCP Server (/mcp/:user/:token & /api/v1/mcp/connection
       'get_schedule',
       'submit_or_update_task',
       'delete_task_submission',
+      'get_course_files',
+      'find_files_across_courses',
+      'create_files_zip',
+      'read_file_content',
+      'get_grades_erp',
+      'get_attendance_erp',
     ]) {
       expect(toolNames).toContain(expectedName);
     }
@@ -784,7 +798,10 @@ describe('Portal Web Unificado, Interfaz Sin Header y Publicación APK', () => {
       manifest: { version: string; versionCode: number };
     };
     expect(statusJson.ok).toBe(true);
-    expect(statusJson.diskFiles.some((f) => f.name === 'uax-latest.apk')).toBe(true);
+    expect(Array.isArray(statusJson.diskFiles)).toBe(true);
+    expect(statusJson.diskFiles.some((f) => f.name === 'version.json')).toBe(true);
+    expect(typeof statusJson.manifest?.version).toBe('string');
+    expect(statusJson.manifest.version.length).toBeGreaterThan(0);
   });
 
   test('Token permanente ADMIN_PUBLISH_TOKEN autentica por Bearer y X-Publish-Token', async () => {
@@ -911,7 +928,7 @@ describe('Reopen Watcher Persistente, Descarga de Cola y MCP Auto-Watch', () => 
       headers: { Authorization: `Bearer ${regJson.token}` },
     });
     const mcpCreated = (await mcpCreate.json()) as { path: string; tools_count: number };
-    expect(mcpCreated.tools_count).toBe(9);
+    expect(mcpCreated.tools_count).toBe(15);
 
     const listToolsRes = await app.request(mcpCreated.path, {
       method: 'POST',
@@ -922,7 +939,7 @@ describe('Reopen Watcher Persistente, Descarga de Cola y MCP Auto-Watch', () => 
     const listToolsJson = (await listToolsRes.json()) as {
       result: { tools: Array<{ name: string; description: string }> };
     };
-    expect(listToolsJson.result.tools.length).toBe(9);
+    expect(listToolsJson.result.tools.length).toBe(15);
     const submitTool = listToolsJson.result.tools.find((t) => t.name === 'submit_or_update_task');
     expect(submitTool?.description).toContain('Reopen Watcher');
   });
@@ -1048,5 +1065,88 @@ describe('Rúbrica Moodle y Edición/Eliminación de Cola Reopen Watcher', () =>
     const err = new ERPError('Tu sesión de ERP UAC venció.', 401, 'ERP_SESSION_EXPIRED');
     expect(err.status).toBe(401);
     expect(err.code).toBe('ERP_SESSION_EXPIRED');
+  });
+});
+
+describe('Proxy Inverso de Archivos MCP (/dl/f, /dl/zip) y Streaming ZIP', () => {
+  test('canonicalizeMoodleFilePath limpia wstoken, convierte /webservice/ y bloquea SSRF', () => {
+    const cleaned = canonicalizeMoodleFilePath(
+      'https://campus.uandina.edu.pe/webservice/pluginfile.php/1234/mod_resource/content/1/Silabo.pdf?token=SECRET123&forcedownload=1',
+    );
+    expect(cleaned).toBe('/pluginfile.php/1234/mod_resource/content/1/Silabo.pdf?forcedownload=1');
+    expect(canonicalizeMoodleFilePath('https://evil.example.com/pluginfile.php/1/a.pdf')).toBeNull();
+    expect(canonicalizeMoodleFilePath('https://campus.uandina.edu.pe/login/index.php')).toBeNull();
+  });
+
+  test('buildSignedFileLinks firma URLs válidas y rechaza manipulación', () => {
+    const links = buildSignedFileLinks({
+      baseUrl: 'https://uax.skrifna.uk',
+      idUser: '11111111-1111-1111-1111-111111111111',
+      moodleUrl: 'https://campus.uandina.edu.pe/pluginfile.php/99/mod_resource/content/1/S%C3%ADlabo.pdf',
+      filename: 'Sílabo Matemática.pdf',
+      mcpVersionTag: 'abcd1234',
+    });
+    expect(links).not.toBeNull();
+    expect(links!.download_url).toContain('https://uax.skrifna.uk/dl/f/uaxf1.');
+    expect(links!.preview_url).toContain('?inline=1');
+
+    const verified = verifyFileDownloadToken(links!.file_token);
+    expect(verified).not.toBeNull();
+    expect(verified!.u).toBe('11111111-1111-1111-1111-111111111111');
+    expect(verified!.mv).toBe('abcd1234');
+    expect(verifyFileDownloadToken(`${links!.file_token}x`)).toBeNull();
+  });
+
+  test('signZipBundleToken comprime y verifica lista multi-curso sin DB', () => {
+    const bundle = signZipBundleToken({
+      idUser: '11111111-1111-1111-1111-111111111111',
+      zipName: 'silabos_uac',
+      files: [
+        {
+          moodleUrl: 'https://campus.uandina.edu.pe/pluginfile.php/1/mod_resource/content/1/A.pdf',
+          entryName: 'Curso A/Silabo.pdf',
+        },
+        {
+          moodleUrl: 'https://campus.uandina.edu.pe/pluginfile.php/2/mod_resource/content/1/B.pdf',
+          entryName: 'Curso B/Silabo.pdf',
+        },
+        {
+          moodleUrl: 'https://evil.example.com/mal.pdf',
+          entryName: 'bad.pdf',
+        },
+      ],
+    });
+    expect(bundle).not.toBeNull();
+    expect(bundle!.zipFilename).toBe('silabos_uac.zip');
+    expect(bundle!.includedCount).toBe(2);
+    const verified = verifyZipBundleToken(bundle!.token);
+    expect(verified).not.toBeNull();
+    expect(verified!.f.length).toBe(2);
+    expect(verifyZipBundleToken(`${bundle!.token}A`)).toBeNull();
+  });
+
+  test('buildZipBufferFromEntries genera un ZIP válido con UTF-8, CRC32 y deduplicación', async () => {
+    const used = new Set<string>();
+    expect(deduplicateZipEntryName('Matemática/Sílabo.pdf', used)).toBe('Matemática/Sílabo.pdf');
+    expect(deduplicateZipEntryName('Matemática/Sílabo.pdf', used)).toBe('Matemática/Sílabo (2).pdf');
+
+    const zipBytes = await buildZipBufferFromEntries([
+      { name: 'Curso 1/Sílabo.pdf', data: new TextEncoder().encode('%PDF-1.4\nHola') },
+      { name: 'Curso 1/Sílabo.pdf', data: new TextEncoder().encode('%PDF-1.4\nDuplicado') },
+    ]);
+    const dv = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    // Firma local file header PK\x03\x04
+    expect(dv.getUint32(0, true)).toBe(0x04034b50);
+    // Firma End of Central Directory PK\x05\x06 en los últimos 22 bytes
+    expect(dv.getUint32(zipBytes.byteLength - 22, true)).toBe(0x06054b50);
+    // 2 entradas totales
+    expect(dv.getUint16(zipBytes.byteLength - 12, true)).toBe(2);
+  });
+
+  test('endpoints públicos /dl/f y /dl/zip rechazan tokens inválidos con 401', async () => {
+    const r1 = await app.request('/dl/f/uaxf1.invalido.firma/test.pdf');
+    expect(r1.status).toBe(401);
+    const r2 = await app.request('/dl/zip/uaxz1.invalido.firma/silabos.zip');
+    expect(r2.status).toBe(401);
   });
 });

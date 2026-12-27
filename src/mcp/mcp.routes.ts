@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { env } from '../config/env.ts';
 import { type AuthEnv, requireUserAuth } from '../lib/auth-token.ts';
+import { dlRoutes } from '../routes/dl.ts';
 import {
   createOrRotateMcpToken,
   getMcpConnectionForUser,
@@ -110,6 +111,7 @@ export const mcpServerRoutes = new Hono();
 async function handleJsonRpcMessage(
   auth: NonNullable<Awaited<ReturnType<typeof verifyMcpPathToken>>>,
   msg: JsonRpcRequest,
+  publicOrigin: string,
 ): Promise<Record<string, unknown> | null> {
   const id = msg.id;
   const method = String(msg.method || '');
@@ -136,10 +138,10 @@ async function handleJsonRpcMessage(
       },
       serverInfo: {
         name: 'uax-mcp',
-        version: '1.0.0',
+        version: '2.0.0',
       },
       instructions:
-        'Servidor MCP académico personal de UAX (UAC). Permite consultar datos del estudiante, cursos, docentes, compañeros, tareas recientes/pendientes en vivo y subir, editar o borrar entregas en Moodle.',
+        'Servidor MCP académico personal de UAX (UAC). Además de consultar perfil, cursos, docentes, compañeros, horario, notas/asistencia ERP y gestionar entregas en Moodle, cuenta con un PROXY INVERSO DE STREAMING SIN LOGIN: todos los archivos devuelven download_url y preview_url directos y firmados por 24h (NO requieren sesión en Moodle). Usa find_files_across_courses(category="silabo") para traer los sílabos de todos los cursos con un enlace zip_download_url listo para descargar en un solo .zip, get_course_files para archivos de un curso, create_files_zip para armar paquetes ZIP personalizados y read_file_content para leer texto/código inline.',
     });
   }
 
@@ -169,7 +171,7 @@ async function handleJsonRpcMessage(
       return rpcErr(-32602, 'Falta params.name en tools/call');
     }
     try {
-      const result = await executeMcpTool(auth, toolName, toolArgs);
+      const result = await executeMcpTool(auth, toolName, toolArgs, { baseUrl: publicOrigin });
       return ok({
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         structuredContent: result,
@@ -281,10 +283,11 @@ async function handleMcpPost(c: Context) {
   };
 
   if (Array.isArray(body)) {
+    const publicOrigin = buildPublicOrigin(c);
     const results: Record<string, unknown>[] = [];
     for (const item of body) {
       if (item && typeof item === 'object') {
-        const res = await handleJsonRpcMessage(auth, item as JsonRpcRequest);
+        const res = await handleJsonRpcMessage(auth, item as JsonRpcRequest, publicOrigin);
         if (res) results.push(res);
       }
     }
@@ -307,7 +310,7 @@ async function handleMcpPost(c: Context) {
     );
   }
 
-  const reply = await handleJsonRpcMessage(auth, body as JsonRpcRequest);
+  const reply = await handleJsonRpcMessage(auth, body as JsonRpcRequest, buildPublicOrigin(c));
   if (!reply) {
     return new Response(null, {
       status: 202,
@@ -415,5 +418,6 @@ mcpStandaloneApp.get('/health', (c) =>
 );
 
 // Montar en /mcp/:codigo/:token y también en /:codigo/:token como alias directo
+mcpStandaloneApp.route('/dl', dlRoutes);
 mcpStandaloneApp.route('/mcp', mcpServerRoutes);
 mcpStandaloneApp.route('/', mcpServerRoutes);

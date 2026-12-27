@@ -5261,6 +5261,101 @@ export function clearAllWatches(): void {
 // ============================================================
 // Descarga Segura de Archivos (/pluginfile.php/)
 // ============================================================
+export async function openAulaFileStream(
+  idUser: string,
+  rawUrl: string,
+  opts?: { headOnly?: boolean; timeoutMs?: number },
+): Promise<{
+  stream: ReadableStream<Uint8Array> | null;
+  contentType: string;
+  contentLength: number | null;
+  filename: string;
+}> {
+  const href = normalizeCampusLink(rawUrl);
+  if (
+    !href ||
+    (!new URL(href).pathname.startsWith('/pluginfile.php/') &&
+      !new URL(href).pathname.startsWith('/webservice/pluginfile.php/'))
+  ) {
+    throw new AulaError('Solo se permiten descargas de archivos del campus oficial.', 400);
+  }
+
+  const conn = await getAulaConnection(idUser);
+  const parsed = new URL(href);
+  const fallbackName = decodeURIComponent(parsed.pathname.split('/').pop() || 'archivo');
+  const timeoutMs = opts?.timeoutMs ?? 25_000;
+
+  if (parsed.pathname.startsWith('/pluginfile.php/')) {
+    const wsUrl = new URL(
+      `/webservice${parsed.pathname}${parsed.search}`,
+      AULA_BASE_URL,
+    );
+    wsUrl.searchParams.set('token', conn.conexion.wstoken);
+
+    const wsRes = await fetch(wsUrl.toString(), {
+      method: opts?.headOnly ? 'HEAD' : 'GET',
+      headers: { 'User-Agent': MOODLE_MOBILE_UA },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    const ct = wsRes.headers.get('content-type') || 'application/octet-stream';
+    if (wsRes.ok && !ct.toLowerCase().includes('text/html')) {
+      const lenHeader = wsRes.headers.get('content-length');
+      const lenNum = lenHeader ? Number.parseInt(lenHeader, 10) : NaN;
+      const disp = wsRes.headers.get('content-disposition') || '';
+      const utf8Match = disp.match(/filename\*=UTF-8''([^;\r\n]+)/i);
+      const plainMatch = disp.match(/filename="?([^";\r\n]+)"?/i);
+      const filename = utf8Match?.[1]
+        ? decodeURIComponent(utf8Match[1])
+        : plainMatch?.[1]
+          ? plainMatch[1].trim()
+          : fallbackName;
+
+      if (opts?.headOnly) {
+        try {
+          await wsRes.body?.cancel();
+        } catch {}
+        return {
+          stream: null,
+          contentType: ct,
+          contentLength: Number.isFinite(lenNum) && lenNum >= 0 ? lenNum : null,
+          filename,
+        };
+      }
+
+      if (wsRes.body) {
+        return {
+          stream: wsRes.body,
+          contentType: ct,
+          contentLength: Number.isFinite(lenNum) && lenNum >= 0 ? lenNum : null,
+          filename,
+        };
+      }
+    } else if (wsRes.body) {
+      try {
+        await wsRes.body.cancel();
+      } catch {}
+    }
+  }
+
+  // Fallback web autenticado (cookie Moodle) cuando wstoken no cubre el recurso
+  const res = await aulaWebRequest(idUser, 'GET', href, { timeoutMs });
+  const bytes = res.bytes;
+  return {
+    stream: opts?.headOnly
+      ? null
+      : new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array(bytes));
+            controller.close();
+          },
+        }),
+    contentType: res.contentType || 'application/octet-stream',
+    contentLength: bytes.byteLength,
+    filename: fallbackName,
+  };
+}
+
 export async function downloadAulaFile(idUser: string, rawUrl: string) {
   const href = normalizeCampusLink(rawUrl);
   if (

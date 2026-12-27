@@ -1,3 +1,6 @@
+import { env } from '../config/env.ts';
+import { mapConcurrent } from '../lib/http-pool.ts';
+import { sanitizeZipEntryPath } from '../lib/zip.ts';
 import {
   AulaError,
   cancelWatch,
@@ -8,6 +11,7 @@ import {
   getCourseParticipants,
   getCourseStructure,
   listWatches,
+  openAulaFileStream,
   prepareAssignment,
   prepareRemoveAssignment,
   removeAssignment,
@@ -18,6 +22,14 @@ import {
 import { fetchErpReport, getErpProfilePublic } from '../services/erp.service.ts';
 import { getUserWithConnections } from '../services/uax-db.service.ts';
 import type { VerifiedMcpContext } from './mcp-auth.service.ts';
+import {
+  buildSignedFileLinks,
+  canonicalizeMoodleFilePath,
+  encodeFilenameForUrl,
+  extractFileTokenFromInput,
+  MAX_ZIP_FILES,
+  signZipBundleToken,
+} from './mcp-file-proxy.service.ts';
 
 export interface McpToolAnnotations {
   title?: string;
@@ -283,6 +295,181 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       openWorldHint: false,
     },
   },
+  {
+    name: 'get_course_files',
+    description:
+      'Lista TODOS los archivos descargables de un curso (PDFs, sílabos, diapositivas, guías, DOCX, etc.) devolviendo enlaces directos firmados por proxy inverso (download_url y preview_url que NO requieren login en Moodle) y un enlace zip_download_url para descargar todos los archivos encontrados en un solo .zip.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        course_id: {
+          type: 'number',
+          description: 'ID numérico del curso en Moodle.',
+        },
+        query: {
+          type: 'string',
+          description: 'Opcional: palabra clave para filtrar (ej. "silabo", "practica", "unidad 3", "examen").',
+        },
+        extension: {
+          type: 'string',
+          description: 'Opcional: filtrar por extensión (ej. "pdf", "docx", "pptx", "xlsx").',
+        },
+        section: {
+          type: 'string',
+          description: 'Opcional: filtrar por nombre de unidad/sección.',
+        },
+        include_zip: {
+          type: 'boolean',
+          description: 'Generar también enlace zip_download_url con todos los resultados (por defecto true).',
+        },
+      },
+      required: ['course_id'],
+    },
+    annotations: {
+      title: 'Listar archivos y ZIP de un curso',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'find_files_across_courses',
+    description:
+      'Busca archivos en TODOS los cursos matriculados al mismo tiempo en paralelo (por ejemplo todos los SÍLABOS, guías, prácticas o PDFs de un tema). Devuelve cada archivo con enlace directo firmado (download_url y preview_url, SIN necesidad de iniciar sesión en Moodle) y genera automáticamente un zip_download_url para descargar todos los archivos juntos en un solo archivo .zip.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Opcional: texto a buscar en el nombre del archivo o actividad (ej. "silabo", "laboratorio", "rubrica").',
+        },
+        category: {
+          type: 'string',
+          enum: ['all', 'silabo', 'guia', 'practica', 'diapositiva', 'evaluacion'],
+          description: 'Opcional: categoría rápida (usa "silabo" para obtener automáticamente los sílabos de todos los cursos).',
+        },
+        extension: {
+          type: 'string',
+          description: 'Opcional: filtrar por extensión (ej. "pdf", "pptx", "docx").',
+        },
+        max_files: {
+          type: 'number',
+          description: 'Opcional: máximo de archivos a empaquetar en el ZIP (por defecto 25, máximo 25).',
+        },
+        zip_name: {
+          type: 'string',
+          description: 'Opcional: nombre personalizado del .zip (ej. "silabos_uac_2026.zip").',
+        },
+      },
+    },
+    annotations: {
+      title: 'Buscar archivos/sílabos en todos los cursos + ZIP',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'create_files_zip',
+    description:
+      'Empaqueta una lista personalizada de archivos de Moodle (usando su file_token, download_url o url original) en un único enlace directo zip_download_url que se genera en streaming al descargarlo (sin consumir memoria ni requerir login en Moodle). Máximo 25 archivos por ZIP.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        zip_name: {
+          type: 'string',
+          description: 'Nombre del archivo ZIP final (ej. "material_examen.zip").',
+        },
+        files: {
+          type: 'array',
+          description: 'Lista de archivos a incluir en el ZIP.',
+          items: {
+            type: 'object',
+            properties: {
+              file_token: { type: 'string', description: 'Token uaxf1... devuelto por otra herramienta MCP.' },
+              download_url: { type: 'string', description: 'Enlace /dl/f/... devuelto por otra herramienta MCP.' },
+              url: { type: 'string', description: 'URL de pluginfile.php de Moodle (si no hay file_token).' },
+              name: { type: 'string', description: 'Opcional: nombre del archivo dentro del ZIP.' },
+              folder: { type: 'string', description: 'Opcional: subcarpeta dentro del ZIP (ej. nombre del curso).' },
+            },
+          },
+        },
+      },
+      required: ['files'],
+    },
+    annotations: {
+      title: 'Crear enlace ZIP directo de archivos',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'read_file_content',
+    description:
+      'Lee el contenido de un archivo del campus virtual directamente a través de MCP (UTF-8 para texto/código/CSV/JSON/HTML hasta 100 KB, o base64 opcional para binarios pequeños hasta 1.5 MB). Para PDFs o archivos grandes devuelve los metadatos y su download_url directo firmado sin login.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_token: { type: 'string', description: 'Token uaxf1... devuelto por MCP.' },
+        download_url: { type: 'string', description: 'Enlace /dl/f/... devuelto por MCP.' },
+        url: { type: 'string', description: 'URL de pluginfile.php de Moodle.' },
+        as_base64: { type: 'boolean', description: 'Si es true, devuelve base64 (solo archivos <= 1.5 MB).' },
+      },
+    },
+    annotations: {
+      title: 'Leer contenido de un archivo Moodle',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'get_grades_erp',
+    description:
+      'Consulta EN VIVO las notas oficiales del ERP UAC (Aporte 1, Aporte 2, Aporte 3, fórmula, promedio final y Meta AP3) de todos los cursos del semestre.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        semester: {
+          type: 'string',
+          description: 'Opcional: semestre específico (ej. "2026-2").',
+        },
+      },
+    },
+    annotations: {
+      title: 'Consultar notas oficiales ERP UAC',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'get_attendance_erp',
+    description:
+      'Consulta EN VIVO el reporte oficial de asistencia del ERP UAC (porcentaje asistido, faltas, justificadas, tardanzas y nivel de riesgo por curso).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        semester: {
+          type: 'string',
+          description: 'Opcional: semestre específico (ej. "2026-2").',
+        },
+      },
+    },
+    annotations: {
+      title: 'Consultar asistencia oficial ERP UAC',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 function normalizeText(raw: string): string {
@@ -305,11 +492,131 @@ function asPositiveInt(val: unknown, label: string): number {
   return n;
 }
 
+function resolveProxyBaseUrl(explicitBaseUrl?: string): string {
+  const configured = env.MCP_PUBLIC_URL?.trim() || env.RELEASES_PUBLIC_URL?.trim() || '';
+  return (configured || explicitBaseUrl || 'https://uax.skrifna.uk').replace(/\/+$/, '');
+}
+
+function buildFileEntry(
+  ctx: VerifiedMcpContext,
+  baseUrl: string,
+  file: { name?: string; url?: string; mimetype?: string; filesize?: number; kind?: string },
+) {
+  const rawUrl = String(file.url || '');
+  const rawName = String(file.name || '').trim() || 'archivo';
+  const links = buildSignedFileLinks({
+    baseUrl,
+    idUser: ctx.idUser,
+    moodleUrl: rawUrl,
+    filename: rawName,
+    mcpVersionTag: ctx.mcpVersionTag,
+  });
+  return {
+    name: links?.name || rawName,
+    ...(file.mimetype ? { mimetype: file.mimetype } : {}),
+    ...(typeof file.filesize === 'number' && file.filesize > 0 ? { filesize: file.filesize } : {}),
+    ...(file.kind ? { kind: file.kind } : {}),
+    ...(links
+      ? {
+          download_url: links.download_url,
+          preview_url: links.preview_url,
+          file_token: links.file_token,
+          expires_at: links.expires_at,
+          requires_moodle_login: false,
+        }
+      : { url: rawUrl, requires_moodle_login: true }),
+  };
+}
+
+function buildZipUrl(
+  ctx: VerifiedMcpContext,
+  baseUrl: string,
+  zipName: string,
+  files: Array<{ moodleUrl: string; entryName: string }>,
+) {
+  const signed = signZipBundleToken({
+    idUser: ctx.idUser,
+    zipName,
+    files,
+    mcpVersionTag: ctx.mcpVersionTag,
+  });
+  if (!signed) return null;
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  return {
+    zip_download_url: `${cleanBase}/dl/zip/${signed.token}/${encodeFilenameForUrl(signed.zipFilename)}`,
+    zip_filename: signed.zipFilename,
+    zip_files_count: signed.includedCount,
+    zip_truncated: signed.truncated,
+    zip_expires_at: signed.expiresAt,
+  };
+}
+
+const CATEGORY_REGEX: Record<string, RegExp> = {
+  silabo: /silab|syllab|s\.i\.l\.a\.b/i,
+  guia: /\bguia\b|\bmanual\b|\binstructivo\b|\brubrica\b/i,
+  practica: /practica|\blab\b|laboratorio|\btaller\b|ejercicio/i,
+  diapositiva: /diapositiva|slide|\bppt\b|\bsesion\b|\bsemana\b|\btema\b/i,
+  evaluacion: /examen|parcial|evaluacion|prueba|aporte|rubrica/i,
+};
+
+function matchesFileFilter(
+  haystack: string,
+  filename: string,
+  opts: { query?: string; category?: string; extension?: string },
+): boolean {
+  const normHay = normalizeText(haystack);
+  const normFile = normalizeText(filename);
+  if (opts.extension) {
+    const ext = opts.extension.trim().toLowerCase().replace(/^\./, '');
+    if (ext && !normFile.endsWith(`.${ext}`)) return false;
+  }
+  if (opts.category && opts.category !== 'all') {
+    const rx = CATEGORY_REGEX[opts.category];
+    if (rx && !rx.test(normHay)) return false;
+  }
+  if (opts.query) {
+    const q = normalizeText(opts.query);
+    if (q) {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (tok === 'silabo' || tok === 'silaba' || tok === 'silabos' || tok === 'silabas') {
+          if (!CATEGORY_REGEX.silabo!.test(normHay)) return false;
+        } else if (!normHay.includes(tok)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function resolveFileRef(input: { file_token?: unknown; download_url?: unknown; url?: unknown }, ctx: VerifiedMcpContext): {
+  moodlePath: string;
+  defaultName: string;
+} {
+  const fromToken = extractFileTokenFromInput(String(input.file_token || input.download_url || ''));
+  if (fromToken) {
+    if (fromToken.u !== ctx.idUser) {
+      throw new Error('Ese enlace o token de archivo no pertenece a tu cuenta.');
+    }
+    return { moodlePath: fromToken.p, defaultName: fromToken.n };
+  }
+  const rawUrl = String(input.url || '').trim();
+  const path = canonicalizeMoodleFilePath(rawUrl);
+  if (!path) {
+    throw new Error('Debes indicar un file_token, download_url (/dl/f/...) o url válida de pluginfile.php.');
+  }
+  const fallback = decodeURIComponent(path.split('?')[0]?.split('/').pop() || 'archivo');
+  return { moodlePath: path, defaultName: fallback };
+}
+
 export async function executeMcpTool(
   ctx: VerifiedMcpContext,
   toolName: string,
   args: Record<string, unknown>,
+  options?: { baseUrl?: string },
 ): Promise<unknown> {
+  const baseUrl = resolveProxyBaseUrl(options?.baseUrl);
   switch (toolName) {
     case 'get_student_profile': {
       const summary = (await getUserWithConnections(ctx.idUser)) || {};
@@ -484,6 +791,18 @@ export async function executeMcpTool(
             due: a.due,
             subsection: a.subsection,
             url: a.url,
+            ...(Array.isArray(a.files) && a.files.length > 0
+              ? {
+                  files: a.files.map((f: any) =>
+                    buildFileEntry(ctx, baseUrl, {
+                      name: f.name,
+                      url: f.url,
+                      mimetype: f.mimetype,
+                      filesize: f.filesize,
+                    }),
+                  ),
+                }
+              : {}),
           })),
         })),
         ...(includeParticipants
@@ -538,6 +857,7 @@ export async function executeMcpTool(
       const files = Array.isArray(detail.files) ? detail.files : [];
       const assign = (detail as any).assignment || null;
 
+      const mapTaskFile = (f: any) => buildFileEntry(ctx, baseUrl, f);
       return {
         course_id: courseId,
         activity_id: activityId,
@@ -547,9 +867,10 @@ export async function executeMcpTool(
         dates: assign?.dates || [],
         submission: assign?.submission || [],
         feedback: assign?.feedback || [],
-        guide_files: files.filter((f: any) => !f.kind || f.kind === 'instruction'),
-        submitted_files: files.filter((f: any) => f.kind === 'submission'),
-        feedback_files: files.filter((f: any) => f.kind === 'feedback'),
+        rubric: assign?.rubric || [],
+        guide_files: files.filter((f: any) => !f.kind || f.kind === 'instruction').map(mapTaskFile),
+        submitted_files: files.filter((f: any) => f.kind === 'submission').map(mapTaskFile),
+        feedback_files: files.filter((f: any) => f.kind === 'feedback').map(mapTaskFile),
         maxfiles: assign?.maxfiles ?? null,
         maxbytes: assign?.maxbytes ?? null,
         filetypes: assign?.filetypes ?? null,
@@ -692,6 +1013,361 @@ export async function executeMcpTool(
         }
         throw err;
       }
+    }
+
+    case 'get_course_files': {
+      const courseId = asPositiveInt(args.course_id, 'course_id');
+      const queryStr = String(args.query || '').trim();
+      const extension = String(args.extension || '').trim();
+      const sectionFilter = normalizeText(String(args.section || ''));
+      const includeZip = args.include_zip !== false;
+
+      const [coursesRes, structRes] = await Promise.all([
+        getAulaCourses(ctx.idUser).catch(() => null),
+        getCourseStructure(ctx.idUser, courseId, false),
+      ]);
+      const courseName =
+        coursesRes?.courses?.find((c) => c.id === courseId)?.name ||
+        structRes.name ||
+        `Curso_${courseId}`;
+
+      const collected: Array<{
+        section: string;
+        activity_id: number;
+        activity_name: string;
+        activity_type: string;
+        moodle_url: string;
+        name: string;
+        mimetype?: string;
+        filesize?: number;
+      }> = [];
+
+      for (const sec of structRes.sections || []) {
+        if (sectionFilter && !normalizeText(sec.name || '').includes(sectionFilter)) continue;
+        for (const act of sec.activities || []) {
+          if (!Array.isArray(act.files) || act.files.length === 0) continue;
+          for (const f of act.files) {
+            const fname = String(f.name || 'archivo');
+            const hay = `${sec.name || ''} ${act.name || ''} ${fname}`;
+            if (!matchesFileFilter(hay, fname, { query: queryStr, extension })) continue;
+            if (!canonicalizeMoodleFilePath(String(f.url || ''))) continue;
+            collected.push({
+              section: sec.name || 'General',
+              activity_id: act.id,
+              activity_name: act.name,
+              activity_type: act.type,
+              moodle_url: String(f.url || ''),
+              name: fname,
+              ...(f.mimetype ? { mimetype: String(f.mimetype) } : {}),
+              ...(typeof f.filesize === 'number' && f.filesize > 0 ? { filesize: f.filesize } : {}),
+            });
+          }
+        }
+      }
+
+      const filesOut = collected.map((f) => ({
+        section: f.section,
+        activity_id: f.activity_id,
+        activity_name: f.activity_name,
+        activity_type: f.activity_type,
+        ...buildFileEntry(ctx, baseUrl, {
+          name: f.name,
+          url: f.moodle_url,
+          mimetype: f.mimetype,
+          filesize: f.filesize,
+        }),
+      }));
+
+      const zipInfo =
+        includeZip && collected.length > 0
+          ? buildZipUrl(
+              ctx,
+              baseUrl,
+              `${courseName}_${queryStr || 'archivos'}.zip`,
+              collected.map((f) => ({
+                moodleUrl: f.moodle_url,
+                entryName: sanitizeZipEntryPath(`${f.section}/${f.name}`),
+              })),
+            )
+          : null;
+
+      return {
+        course_id: courseId,
+        course: courseName,
+        total_files: filesOut.length,
+        note:
+          'Todos los download_url y preview_url pasan por el proxy seguro de UAX en streaming y NO requieren login en Moodle (válidos por 24 horas).',
+        ...(zipInfo || {}),
+        files: filesOut,
+      };
+    }
+
+    case 'find_files_across_courses': {
+      const queryStr = String(args.query || '').trim();
+      const category = String(args.category || 'all').trim().toLowerCase();
+      const extension = String(args.extension || '').trim();
+      const maxFiles = Math.min(MAX_ZIP_FILES, Math.max(1, Number(args.max_files || MAX_ZIP_FILES) || MAX_ZIP_FILES));
+      const requestedZipName = String(args.zip_name || '').trim();
+
+      const coursesRes = await getAulaCourses(ctx.idUser);
+      const courses = (coursesRes.courses || []).filter((c) => c.classification !== 'past');
+      const targetCourses = courses.length > 0 ? courses : coursesRes.courses || [];
+
+      const perCourseResults: Array<{
+        course_id: number;
+        course: string;
+        course_code: string;
+        matches: Array<{
+          section: string;
+          activity_id: number;
+          activity_name: string;
+          name: string;
+          moodle_url: string;
+          mimetype?: string;
+          filesize?: number;
+        }>;
+      }> = [];
+
+      await mapConcurrent(targetCourses, 6, async (course) => {
+        try {
+          const struct = await getCourseStructure(ctx.idUser, course.id, false);
+          const matches: typeof perCourseResults[number]['matches'] = [];
+          for (const sec of struct.sections || []) {
+            for (const act of sec.activities || []) {
+              if (!Array.isArray(act.files) || act.files.length === 0) continue;
+              for (const f of act.files) {
+                const fname = String(f.name || 'archivo');
+                const hay = `${course.name} ${sec.name || ''} ${act.name || ''} ${fname}`;
+                if (!matchesFileFilter(hay, fname, { query: queryStr, category, extension })) continue;
+                if (!canonicalizeMoodleFilePath(String(f.url || ''))) continue;
+                matches.push({
+                  section: sec.name || 'General',
+                  activity_id: act.id,
+                  activity_name: act.name,
+                  name: fname,
+                  moodle_url: String(f.url || ''),
+                  ...(f.mimetype ? { mimetype: String(f.mimetype) } : {}),
+                  ...(typeof f.filesize === 'number' && f.filesize > 0 ? { filesize: f.filesize } : {}),
+                });
+              }
+            }
+          }
+          if (matches.length > 0) {
+            perCourseResults.push({
+              course_id: course.id,
+              course: course.name,
+              course_code: course.course_code || course.shortname || '',
+              matches,
+            });
+          }
+        } catch {
+          // No detener búsqueda global si un curso falla temporalmente
+        }
+      });
+
+      const flatForZip: Array<{ moodleUrl: string; entryName: string }> = [];
+      const coursesOut = perCourseResults.map((group) => ({
+        course_id: group.course_id,
+        course: group.course,
+        course_code: group.course_code,
+        files_count: group.matches.length,
+        files: group.matches.map((m) => {
+          if (flatForZip.length < maxFiles) {
+            flatForZip.push({
+              moodleUrl: m.moodle_url,
+              entryName: sanitizeZipEntryPath(`${group.course}/${m.name}`),
+            });
+          }
+          return {
+            section: m.section,
+            activity_id: m.activity_id,
+            activity_name: m.activity_name,
+            ...buildFileEntry(ctx, baseUrl, {
+              name: m.name,
+              url: m.moodle_url,
+              mimetype: m.mimetype,
+              filesize: m.filesize,
+            }),
+          };
+        }),
+      }));
+
+      const totalFiles = coursesOut.reduce((acc, c) => acc + c.files_count, 0);
+      const defaultZipLabel =
+        category === 'silabo'
+          ? 'silabos_uac.zip'
+          : queryStr
+            ? `uax_${queryStr.replace(/\s+/g, '_')}.zip`
+            : 'archivos_uax.zip';
+      const zipInfo =
+        flatForZip.length > 0
+          ? buildZipUrl(ctx, baseUrl, requestedZipName || defaultZipLabel, flatForZip)
+          : null;
+
+      return {
+        scanned_courses: targetCourses.length,
+        courses_with_matches: coursesOut.length,
+        total_files: totalFiles,
+        filter: { query: queryStr || null, category, extension: extension || null },
+        note:
+          'Entrega al estudiante los enlaces download_url individuales y el enlace zip_download_url directo. Ninguno requiere sesión en Moodle (proxy streaming seguro válido por 24 horas).',
+        ...(zipInfo || {}),
+        courses: coursesOut,
+      };
+    }
+
+    case 'create_files_zip': {
+      const rawFiles = Array.isArray(args.files) ? args.files : [];
+      if (rawFiles.length === 0) {
+        throw new Error('Debes indicar al menos un archivo en files[].');
+      }
+      const zipName = String(args.zip_name || 'paquete_uax.zip').trim() || 'paquete_uax.zip';
+      const entries: Array<{ moodleUrl: string; entryName: string }> = [];
+
+      for (const item of rawFiles) {
+        if (!item || typeof item !== 'object') continue;
+        const obj = item as Record<string, unknown>;
+        const resolved = resolveFileRef(obj, ctx);
+        const name = String(obj.name || resolved.defaultName || 'archivo').trim();
+        const folder = String(obj.folder || '').trim();
+        const entryName = folder ? `${folder}/${name}` : name;
+        entries.push({ moodleUrl: resolved.moodlePath, entryName });
+      }
+
+      const zipInfo = buildZipUrl(ctx, baseUrl, zipName, entries);
+      if (!zipInfo) {
+        throw new Error('No se encontraron archivos válidos de Moodle para empaquetar.');
+      }
+      return {
+        ok: true,
+        ...zipInfo,
+        requires_moodle_login: false,
+        note: 'El archivo ZIP se genera en streaming al instante cuando el usuario abre zip_download_url.',
+      };
+    }
+
+    case 'read_file_content': {
+      const resolved = resolveFileRef(args, ctx);
+      const asBase64 = args.as_base64 === true;
+      const links = buildSignedFileLinks({
+        baseUrl,
+        idUser: ctx.idUser,
+        moodleUrl: resolved.moodlePath,
+        filename: resolved.defaultName,
+        mcpVersionTag: ctx.mcpVersionTag,
+      });
+
+      const opened = await openAulaFileStream(ctx.idUser, resolved.moodlePath, {
+        headOnly: false,
+        timeoutMs: 25_000,
+      });
+      const ct = (opened.contentType || 'application/octet-stream').toLowerCase();
+      const isTextLike =
+        ct.startsWith('text/') ||
+        ct.includes('json') ||
+        ct.includes('xml') ||
+        ct.includes('csv') ||
+        ct.includes('javascript') ||
+        /\.(txt|md|csv|json|xml|html|css|js|ts|py|java|c|cpp|h|sql|yaml|yml)$/i.test(resolved.defaultName);
+
+      const maxReadBytes = asBase64 ? Math.floor(1.5 * 1024 * 1024) : 120 * 1024;
+      if (!isTextLike && !asBase64) {
+        try {
+          await opened.stream?.cancel();
+        } catch {}
+        return {
+          name: opened.filename || resolved.defaultName,
+          content_type: opened.contentType,
+          content_length: opened.contentLength,
+          readable_inline: false,
+          message:
+            'Este archivo es binario (por ejemplo PDF/DOCX/PPTX). Pásale al estudiante download_url o preview_url para abrirlo/descargarlo sin login, o vuelve a llamar con as_base64=true si pesa menos de 1.5 MB.',
+          ...(links || {}),
+        };
+      }
+
+      if (opened.contentLength !== null && opened.contentLength > maxReadBytes) {
+        try {
+          await opened.stream?.cancel();
+        } catch {}
+        return {
+          name: opened.filename || resolved.defaultName,
+          content_type: opened.contentType,
+          content_length: opened.contentLength,
+          readable_inline: false,
+          message: `El archivo (${Math.round(opened.contentLength / 1024)} KB) supera el límite inline (${Math.round(maxReadBytes / 1024)} KB). Usa download_url para descargarlo completo vía streaming.`,
+          ...(links || {}),
+        };
+      }
+
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      let truncated = false;
+      const reader = opened.stream?.getReader();
+      if (reader) {
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value) continue;
+            if (total + value.byteLength > maxReadBytes) {
+              const remain = maxReadBytes - total;
+              if (remain > 0) chunks.push(value.subarray(0, remain));
+              total += Math.max(0, remain);
+              truncated = true;
+              await reader.cancel();
+              break;
+            }
+            chunks.push(value);
+            total += value.byteLength;
+          }
+        } finally {
+          try {
+            reader.releaseLock();
+          } catch {}
+        }
+      }
+
+      const merged = new Uint8Array(total);
+      let pos = 0;
+      for (const ch of chunks) {
+        merged.set(ch, pos);
+        pos += ch.byteLength;
+      }
+
+      if (asBase64) {
+        return {
+          name: opened.filename || resolved.defaultName,
+          content_type: opened.contentType,
+          size_bytes: total,
+          truncated,
+          encoding: 'base64',
+          content: Buffer.from(merged).toString('base64'),
+          ...(links || {}),
+        };
+      }
+
+      return {
+        name: opened.filename || resolved.defaultName,
+        content_type: opened.contentType,
+        size_bytes: total,
+        truncated,
+        encoding: 'utf-8',
+        content: Buffer.from(merged).toString('utf8'),
+        ...(links || {}),
+      };
+    }
+
+    case 'get_grades_erp': {
+      const semester = String(args.semester || '').trim() || undefined;
+      const data = await fetchErpReport(ctx.idUser, 'grades', semester, false);
+      return data;
+    }
+
+    case 'get_attendance_erp': {
+      const semester = String(args.semester || '').trim() || undefined;
+      const data = await fetchErpReport(ctx.idUser, 'attendance', semester, false);
+      return data;
     }
 
     default:

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { query } from '../lib/db.ts';
+import { MCP_TOOLS } from '../mcp/mcp-tools.ts';
 import { getTaskMonitorStats } from '../services/notifications.service.ts';
 import {
   type AdminAuthEnv,
@@ -184,7 +185,7 @@ releasesApiRoutes.get('/', (c) => {
     manifest,
     metrics: {
       modules: 6,
-      mcpTools: 9,
+      mcpTools: MCP_TOOLS.length,
       voices: 4,
       dbTables: 20,
       zeroDowntimeOta: true,

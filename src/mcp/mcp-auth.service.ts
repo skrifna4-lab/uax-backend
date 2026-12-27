@@ -3,6 +3,7 @@ import { globalCache } from '../lib/cache.ts';
 import { decryptText, encryptText } from '../lib/crypto.ts';
 import { query } from '../lib/db.ts';
 import { extendSessionLease } from '../services/keepalive.service.ts';
+import { computeMcpVersionTag } from './mcp-file-proxy.service.ts';
 
 const MCP_TOKEN_PREFIX = 'uax_mcp_';
 
@@ -38,6 +39,7 @@ export interface VerifiedMcpContext {
   idUser: string;
   codigo: string;
   label: string;
+  mcpVersionTag?: string;
 }
 
 function sha256Hex(raw: string): string {
@@ -116,6 +118,7 @@ export async function createOrRotateMcpToken(
   );
 
   globalCache.invalidatePrefix(`mcp:auth:${codigo}:`);
+  globalCache.invalidatePrefix(`mcp:ver:${idUser}`);
   return { connection: formatConnectionRow(rows[0]!), created: true };
 }
 
@@ -129,6 +132,7 @@ export async function revokeMcpToken(
   for (const r of rows) {
     globalCache.invalidatePrefix(`mcp:auth:${normalizeCodigo(r.codigo)}:`);
   }
+  globalCache.invalidatePrefix(`mcp:ver:${idUser}`);
   return { ok: true, revoked: rows.length > 0 };
 }
 
@@ -207,5 +211,6 @@ export async function verifyMcpPathToken(
     idUser: value.idUser,
     codigo: value.codigo,
     label: value.label,
+    mcpVersionTag: computeMcpVersionTag(value.tokenHash),
   };
 }

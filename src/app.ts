@@ -10,6 +10,7 @@ import { actividadesRoutes } from './routes/actividades.ts';
 import { aulaRoutes } from './routes/aula.ts';
 import { authRoutes } from './routes/auth.ts';
 import { bolsaLaboralRoutes } from './routes/bolsa-laboral.ts';
+import { dlRoutes } from './routes/dl.ts';
 import { erpRoutes } from './routes/erp.ts';
 import { estudiantesRoutes } from './routes/estudiantes.ts';
 import { buildHealthPayload, healthRoutes } from './routes/health.ts';
@@ -27,7 +28,11 @@ export const app = new Hono();
 const compressMiddleware = compress();
 app.use('*', logger());
 app.use('*', async (c, next) => {
-  if (c.req.path.startsWith('/mcp') || c.req.path.startsWith('/apk/')) {
+  if (
+    c.req.path.startsWith('/mcp') ||
+    c.req.path.startsWith('/apk/') ||
+    c.req.path.startsWith('/dl/')
+  ) {
     await next();
     return;
   }
@@ -73,6 +78,8 @@ function apiDiscoveryPayload() {
       actividades: '/api/v1/actividades',
       mcpAdmin: '/api/v1/mcp/connection',
       mcpServer: '/mcp/:user/:token',
+      fileProxy: '/dl/f/:token/:filename',
+      zipProxy: '/dl/zip/:token/:zipname',
       notificaciones: '/api/v1/notificaciones',
       releases: '/api/v1/releases',
       publishPortal: '/publicar',
@@ -143,6 +150,7 @@ app.route('/api/v1/aula', aulaRoutes);
 app.route('/api/v1/actividades', actividadesRoutes);
 app.route('/api/v1/mcp', mcpAdminRoutes);
 app.route('/mcp', mcpServerRoutes);
+app.route('/dl', dlRoutes);
 app.route('/api/v1/notificaciones', notificacionesRoutes);
 app.route('/api/v1/releases', releasesApiRoutes);
 app.route('/api/v1/voces', vocesRoutes);
