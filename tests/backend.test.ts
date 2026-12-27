@@ -1149,4 +1149,47 @@ describe('Proxy Inverso de Archivos MCP (/dl/f, /dl/zip) y Streaming ZIP', () =>
     const r2 = await app.request('/dl/zip/uaxz1.invalido.firma/silabos.zip');
     expect(r2.status).toBe(401);
   });
+
+  test('POST /api/v1/aula/file/share-link firma enlaces válidos y rechaza URLs externas', async () => {
+    const reg = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: TEST_USER_CODIGO, pass: 'ClavePrueba123!' }),
+    });
+    expect([200, 201]).toContain(reg.status);
+    const { token } = (await reg.json()) as { token: string };
+
+    const okRes = await app.request('/api/v1/aula/file/share-link', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        url: 'https://campus.uandina.edu.pe/pluginfile.php/1234/mod_resource/content/1/Calculo_Integral.pptx',
+        name: 'Calculo Integral.pptx',
+      }),
+    });
+    expect(okRes.status).toBe(200);
+    const okJson = (await okRes.json()) as {
+      ok: boolean;
+      name: string;
+      download_url: string;
+      preview_url: string;
+      expires_at: string;
+    };
+    expect(okJson.ok).toBe(true);
+    expect(okJson.preview_url).toContain('/dl/f/uaxf1.');
+    expect(okJson.preview_url).toContain('?inline=1');
+
+    const badRes = await app.request('/api/v1/aula/file/share-link', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ url: 'https://evil.example.com/a.pdf' }),
+    });
+    expect(badRes.status).toBe(400);
+  });
 });

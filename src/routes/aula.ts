@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { env } from '../config/env.ts';
 import { type AuthEnv, requireUserAuth } from '../lib/auth-token.ts';
+import { buildSignedFileLinks } from '../mcp/mcp-file-proxy.service.ts';
 import {
   AulaError,
   cancelWatch,
@@ -49,6 +51,12 @@ const submitFilesSchema = z
 
 const removeSchema = z.object({
   ticket: z.string().min(1),
+});
+
+const shareFileLinkSchema = z.object({
+  url: z.string().trim().min(1),
+  name: z.string().trim().max(180).optional(),
+  ttl_hours: z.coerce.number().min(1).max(48).optional().default(24),
 });
 
 const watchStageSchema = z
@@ -272,6 +280,38 @@ aulaRoutes.get('/file', async (c) => {
       'Content-Length': String(file.bytes.byteLength),
       'Cache-Control': 'private, max-age=300',
     },
+  });
+});
+
+aulaRoutes.post('/file/share-link', async (c) => {
+  const { idUser } = c.get('authUser');
+  const raw = await c.req.json().catch(() => null);
+  const parsed = shareFileLinkSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ ok: false, error: 'Payload inválido para generar enlace.' }, 400);
+  }
+  const baseUrl =
+    (env.RELEASES_PUBLIC_URL || env.MCP_PUBLIC_URL || '').trim().replace(/\/+$/, '') ||
+    new URL(c.req.url).origin;
+  const links = buildSignedFileLinks({
+    baseUrl,
+    idUser,
+    moodleUrl: parsed.data.url,
+    filename: parsed.data.name || '',
+    ttlSeconds: Math.round(parsed.data.ttl_hours * 3600),
+  });
+  if (!links) {
+    return c.json(
+      { ok: false, error: 'Solo se pueden compartir enlaces de archivos válidos del campus oficial.' },
+      400,
+    );
+  }
+  return c.json({
+    ok: true,
+    name: links.name,
+    download_url: links.download_url,
+    preview_url: links.preview_url,
+    expires_at: links.expires_at,
   });
 });
 
